@@ -28,7 +28,7 @@ test("handshake and tool list", async () => {
   assert.equal(r.headers.get("access-control-allow-origin"), "*");
   assert.equal((await rpc(null, null, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
   const tools = (await rpc("tools/list", {})).j.result.tools;
-  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "cups_to_grams"]);
+  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "create_expense_split", "cups_to_grams"]);
   for (const t of tools) assert.ok(t.title && t.annotations.title === t.title && t.inputSchema.type === "object", t.name);
   assert.equal((await rpc("nope", {})).j.error.code, -32601);
   assert.equal((await handle(new Request("http://x/api/mcp"))).status, 405);
@@ -94,4 +94,14 @@ test("golf scorecard: players, pars and handicaps, no scores", async () => {
   assert.deepEqual(d.par.slice(0, 4), [4, 4, 3, 4]);
   assert.equal(d.skins, true);
   assert.ok((await call("create_golf_scorecard", { players: [] })).isError);
+});
+
+test("expense split: people and currency, no expenses", async () => {
+  const out = await call("create_expense_split", { title: "Tahoe", people: ["Ana", "Bo", "Cy"], currency: "EUR" });
+  assert.match(out.structuredContent.guestLink, /^https:\/\/150ct\.com\/split\/[a-z0-9]{8}$/);
+  const j = await get("/api/links?slug=" + slugOf(out.structuredContent.guestLink));
+  assert.deepEqual(j.link.data.people.map((p) => p.name), ["Ana", "Bo", "Cy"]);
+  assert.equal(j.link.data.cur, "EUR");
+  assert.deepEqual(j.responses, {});
+  assert.ok((await call("create_expense_split", { people: ["Solo"] })).isError);
 });

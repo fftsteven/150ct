@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free expense splitter for trips and dinners, no sign-up · 150ct</title>
+<meta name="description" content="Free group expense splitter. Send one link, everyone adds what they paid, and it shows who owes who in the fewest payments. No app, no sign-up, no daily limits.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Split">
+<meta property="og:description" content="One link for the trip. Everyone adds what they paid, it shows who owes who. Free, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-split.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://150ct.com/split">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Split on 150ct">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Split">
+<meta name="twitter:description" content="One link for the trip. Everyone adds what they paid, it shows who owes who. Free, no sign-up.">
+<meta name="twitter:image" content="https://150ct.com/shared/og-split.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/split/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/split/lib.js"></script>
+<style>
+.form{display:grid;gap:22px;max-width:560px}
+.f{display:grid;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pl{display:grid;gap:8px}
+.pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.pr .x{width:44px;height:44px;border:0;background:transparent;color:var(--mute);font-size:22px;border-radius:8px}
+.pr .x:hover{color:var(--ink)}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="canonical" href="https://150ct.com/split">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Split by 150ct", "url": "https://150ct.com/split", "description": "Free group expense splitter for trips, dinners and shared houses. Send one link, anyone adds what they paid and who it was for, and it shows who owes who in the fewest payments. No accounts, no daily limits.", "applicationCategory": "FinanceApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["One shared tab from one link", "Anyone in the group can add expenses", "Split evenly between everyone or some people", "Who owes who in the fewest payments", "Mark payments as paid", "Optional Venmo and Cash App links with the amount filled in", "9 currencies", "No emails, no accounts, no app, no daily limits"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/", "description": "Free, no sign-up web tools for getting together: potluck sign-ups, finding a day that works, picking where to eat, gift exchange name draws, gift registries, football squares, a golf scorecard and splitting costs.", "publisher": {"@id": "https://150ct.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I split trip costs without an app?", "acceptedAnswer": {"@type": "Answer", "text": "Make a tab at 150ct.com/split with everyone's names and send the link to the group. Anyone can add what they paid and who it was for. The page shows who owes who in the fewest payments."}}, {"@type": "Question", "name": "Does everyone need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. Nobody signs up, not the host and not the group. Open the link in any phone browser."}}, {"@type": "Question", "name": "Is there a limit on how many expenses I can add?", "acceptedAnswer": {"@type": "Answer", "text": "No daily limit. A tab holds a few hundred expenses, which covers a long trip."}}, {"@type": "Question", "name": "Can I split something between only some people?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. When you add an expense, untick anyone it wasn't for. It's split evenly between the people left."}}, {"@type": "Question", "name": "How does it work out who pays who?", "acceptedAnswer": {"@type": "Answer", "text": "It adds up what each person paid and what their share was, then matches the people who owe the most with the people who are owed the most. That keeps the number of payments as low as possible."}}, {"@type": "Question", "name": "Can people pay with Venmo or Cash App?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for US dollars. Add your Venmo or Cash App name on the People tab and the payments to you get a button that opens the app with the amount filled in. 150ct never handles money."}}, {"@type": "Question", "name": "How long does the link last?", "acceptedAnswer": {"@type": "Answer", "text": "It deletes itself 30 days after the date on the tab. The host can change the date or delete it sooner."}}]}]}</script>
+<style>
+.qs{padding-top:0}
+.qs details{max-width:640px}
+.qs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 14px Silkscreen,monospace;color:var(--mute)}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"+";font:700 18px Silkscreen,monospace}
+.qs details[open] summary::after{content:"\2212"}
+.qs h3{font:600 16px/1.4 "Work Sans",sans-serif;margin:18px 0 4px}
+.qs p{margin:0;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Split</h1>
+      <div class="det"><div><span>One tab for the trip or the dinner. Everyone adds what they paid, and it shows who owes who.</span></div></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Receipt and a coin"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <form class="form" id="form" novalidate>
+      <h2 id="heading" hidden></h2>
+      <div class="f"><label for="title">What's it for</label><input id="title" maxlength="80" placeholder="Tahoe trip"></div>
+      <div class="f">
+        <label for="p0">People</label>
+        <div class="pl" id="people"></div>
+        <button class="add" id="addP" type="button" style="justify-self:start">Add a person</button>
+      </div>
+      <div class="two">
+        <div class="f"><label for="date">Date</label><input id="date" type="date"><span class="hint">For a trip, the last day.</span></div>
+        <div class="f"><label for="cur">Currency</label><select id="cur"></select></div>
+      </div>
+      <div class="linkrow"><button class="btn" id="submit" type="submit">Make the tab</button><span class="status" id="status" aria-live="polite" style="margin:0"></span></div>
+    </form>
+  </div>
+</main>
+<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How do I split trip costs without an app?</h3><p>Make a tab here with everyone&#x27;s names and send the link to the group. Anyone can add what they paid and who it was for. The page shows who owes who in the fewest payments.</p><h3>Does everyone need an account?</h3><p>No. It&#x27;s a web page. Nobody signs up, not the host and not the group. Open the link in any phone browser.</p><h3>Is there a limit on how many expenses I can add?</h3><p>No daily limit. A tab holds a few hundred expenses, which covers a long trip.</p><h3>Can I split something between only some people?</h3><p>Yes. When you add an expense, untick anyone it wasn&#x27;t for. It&#x27;s split evenly between the people left.</p><h3>How does it work out who pays who?</h3><p>It adds up what each person paid and what their share was, then matches the people who owe the most with the people who are owed the most. That keeps the number of payments as low as possible.</p><h3>Can people pay with Venmo or Cash App?</h3><p>Yes, for US dollars. Add your Venmo or Cash App name on the People tab and the payments to you get a button that opens the app with the amount filled in. 150ct never handles money.</p><h3>How long does the link last?</h3><p>It deletes itself 30 days after the date on the tab. The host can change the date or delete it sooner.</p></details></div></section>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself 30 days after the date.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></div></footer>
+
+<script>
+{
+const {receipt,esc}=window.S;
+const $=id=>document.getElementById(id);
+const editSlug=new URLSearchParams(location.search).get("edit")||"";
+let hostKey="";
+try{hostKey=editSlug?localStorage.getItem("150ct-host-"+editSlug)||"":""}catch(e){}
+$("sprite").innerHTML=receipt();
+const CUR=[["USD","US dollar $"],["CAD","Canadian dollar $"],["EUR","Euro €"],["GBP","British pound £"],["AUD","Australian dollar $"],["MXN","Mexican peso $"],["JPY","Japanese yen ¥"],["KRW","Korean won ₩"],["INR","Indian rupee ₹"]];
+$("cur").innerHTML=CUR.map(([c,n])=>`<option value="${c}">${n}</option>`).join("");
+const d=new Date();$("date").value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+
+let people=[{},{},{}];
+function readPeople(){people=[...$("people").querySelectorAll(".pr")].map((r,i)=>({...people[i],name:r.querySelector("input").value}))}
+function drawPeople(focus){
+  $("people").innerHTML=people.map((p,i)=>`<div class="pr"><input id="p${i}" maxlength="24" placeholder="${i===0?"You":"Person "+(i+1)}" value="${esc(p.name||"")}" aria-label="Person ${i+1}"><button class="x" type="button" data-rm="${i}" aria-label="Remove person ${i+1}">×</button></div>`).join("");
+  if(focus!=null)$("p"+focus).focus();
+}
+$("people").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rm]");if(!b)return;
+  readPeople();people.splice(Number(b.dataset.rm),1);while(people.length<2)people.push({});drawPeople();
+});
+$("people").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.matches("input"))return;
+  e.preventDefault();readPeople();const i=Number(e.target.id.slice(1));
+  if(i===people.length-1&&people.length<40){people.push({});drawPeople(i+1)}else $("p"+(i+1))?.focus();
+});
+$("addP").addEventListener("click",()=>{readPeople();if(people.length>=40)return;people.push({});drawPeople(people.length-1)});
+drawPeople();
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const st=t=>$("status").textContent=t;
+  readPeople();
+  const list=people.filter(p=>(p.name||"").trim()).map(p=>({...p,name:p.name.trim()}));
+  if(list.length<2){st("Add at least two people.");$("p"+Math.min(list.length,1)).focus();return}
+  const payload={title:$("title").value,date:$("date").value,cur:$("cur").value,people:list};
+  $("submit").disabled=true;st("Saving…");
+  try{
+    const r=await fetch("/api/links"+(editSlug?"?slug="+encodeURIComponent(editSlug):""),{method:editSlug?"PUT":"POST",headers:{"content-type":"application/json",...(hostKey?{"x-host-key":hostKey}:{})},body:JSON.stringify(editSlug?{data:payload}:{type:"split",data:payload})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Couldn't save.");
+    if(editSlug){location.href="/split/"+editSlug;return}
+    try{localStorage.setItem("150ct-host-"+j.slug,j.hostKey);localStorage.setItem("150ct-split-me-"+j.slug,"p1")}catch(err){}
+    location.href="/split/"+j.slug+"#host="+j.hostKey;
+  }catch(err){st(err.message||"Couldn't save. Try again.");$("submit").disabled=false}
+});
+
+async function init(){
+  if(!editSlug)return;
+  $("heading").hidden=false;
+  $("heading").innerHTML=`Edit <a href="/split/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
+  $("submit").textContent="Save";
+  try{
+    const r=await fetch("/api/links?slug="+encodeURIComponent(editSlug),{headers:hostKey?{"x-host-key":hostKey}:{}});
+    const j=await r.json();
+    if(!r.ok||!j.isHost)throw 0;
+    const ev=j.link.data;
+    $("title").value=ev.title||"";$("date").value=ev.date||"";$("cur").value=ev.cur;
+    people=ev.people.map(p=>({...p}));
+    drawPeople();
+  }catch(e){$("status").textContent="Only the host can edit this.";$("submit").disabled=true}
+}
+init();
+}
+</script>
+</body>
+</html>

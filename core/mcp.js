@@ -14,7 +14,7 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INFO = { name: "150ct", title: "150ct", version: "1.0.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
-  "Secret Santa name draws, gift registries, football squares grids and golf scorecards. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
+  "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
   "Each create tool returns a guest link to send to the group and a host link that only the user should keep (it lets them edit). " +
   "Guests open the link in any browser and make their own choices there.";
 
@@ -186,6 +186,23 @@ const TOOLS = [
       ...pick(a, "course", "date", "holes", "par"), skins: a.skins === true,
       players: list(a.players).map((n, i) => ({ name: n, hcp: list(a.handicaps)[i] ?? null })),
     }),
+  },
+  {
+    name: "create_expense_split",
+    title: "Start a shared expense tab",
+    description: "Make one shared tab for splitting costs on a trip, a dinner or a shared house. Anyone with the link adds what they paid and who it was for, and the page shows who owes who in the fewest payments. This tool only sets up the tab and the people; the group adds expenses on the link. 150ct never handles money.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        title: { type: "string", maxLength: 80, description: "What it's for, like \"Tahoe trip\" (optional)" },
+        people: { type: "array", minItems: 2, maxItems: 40, items: { type: "string", maxLength: 24 }, description: "Names of everyone splitting" },
+        currency: { type: "string", enum: ["USD", "CAD", "EUR", "GBP", "AUD", "MXN", "JPY", "KRW", "INR"], description: "Currency (default USD)" },
+        date: { ...DATE, description: "Day of the dinner, or last day of the trip, YYYY-MM-DD (optional, defaults to today). The link deletes itself 30 days after." },
+      },
+      required: ["people"],
+    },
+    app: "split",
+    data: (a) => ({ ...pick(a, "title", "date"), cur: a.currency, people: list(a.people) }),
   },
   {
     name: "cups_to_grams",

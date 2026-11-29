@@ -13,6 +13,7 @@ const SHELF=[
  {id:"registry",sp:"bag",name:"Registry",line:"Add gifts from any store, guests claim one so nothing doubles up.",bg:"#d3ece8",flakes:["#fff","#e5484d"],status:"live",href:"/registry"},
  {id:"squares",sp:"ball",name:"Squares",line:"A 10x10 grid for the big game. Pick squares, numbers get drawn.",bg:"#d6ecd2",flakes:["#fff","#2f6b34"],status:"live",href:"/squares"},
  {id:"golf",sp:"flag",name:"Scorecard",line:"One golf card for the group, live leaderboard. Everyone taps in scores.",bg:"#d3eadf",flakes:["#fff","#e5484d"],status:"live",href:"/golf"},
+ {id:"split",sp:"receipt",name:"Split",line:"Everyone adds what they paid. See who owes who in the fewest payments.",bg:"#d8eedc",flakes:["#fff","#f2c230"],status:"live",href:"/split"},
  {id:"grams",sp:"cookies",name:"To Grams",line:"Cups and spoons to grams for a whole recipe. No typing.",bg:"#fbe3c8",flakes:["#c8742f","#fff","#8f4a1c"],status:"live",href:"/grams"},
  {id:"raffle",sp:"raffle",name:"Raffle",line:"Everyone gets a ticket, one tap draws a winner.",bg:"#ffe0d6",flakes:["#f2c230","#c62828"],status:"soon"},
  {id:"waitlist",sp:"waitlist",name:"Waitlist",line:"People add their name, you call them in order.",bg:"#e6e0f7",flakes:["#fff"],status:"soon"}
@@ -58,6 +59,8 @@ function sprite(k){
   if(k==="cookies")return `<svg class="sp" viewBox="0 0 16 16" aria-hidden="true">${grid(r.map((s,y)=>y>=5&&y<=8?s.slice(0,8).replace(/./g,".")+s.slice(8):s))}<g class="bob anim">${grid(r.map((s,y)=>y>=5&&y<=8?s.slice(0,8)+"........":"................"))}</g></svg>`;
   // Scorecard: the pin flag waves.
   if(k==="flag")return `<svg class="sp" viewBox="0 0 16 16" aria-hidden="true">${grid(r.map(s=>s.replace(/r/g,".")))}<g class="flap anim">${grid(r.map(s=>s.replace(/[^r]/g,".")))}</g></svg>`;
+  // Split: the receipt hops.
+  if(k==="receipt")return `<svg class="sp" viewBox="0 0 16 16" aria-hidden="true"><g class="bob anim">${grid(r)}</g></svg>`;
   // Squares: the football hops.
   if(k==="ball")return `<svg class="sp" viewBox="0 0 16 16" aria-hidden="true"><g class="bob anim">${grid(r)}</g></svg>`;
   return `<svg class="sp" viewBox="0 0 16 16" aria-hidden="true">${grid(r)}</svg>`;
