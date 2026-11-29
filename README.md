@@ -79,4 +79,10 @@ Handlers are web-standard `(Request) => Response`, crypto is Web Crypto, Redis i
 1. Import the GitHub repo in Vercel. Framework preset: Other. No build command. `vercel.json` sets the output directory.
 2. Storage: connect the Upstash database (`upstash-kv-cyan-notebook`). It provides `KV_REST_API_URL` / `KV_REST_API_TOKEN` (`UPSTASH_REDIS_REST_*` also accepted). Redeploy after connecting. Keys are prefixed `150ct:` so the database can be shared with the old potluck.
 2b. Google search for Where to eat (optional): set `GOOGLE_MAPS_API_KEY` (Places API (New) enabled, key restricted to Places API). Without it the page still works with typed names and pasted links.
-3. Domains: add `150ct.com` (primary) and `150ct.app` set to redirect to it. In Namecheap Advanced DNS, remove the parking records and add the A / CNAME records Vercel shows.
+3. File storage (Video drop): a Cloudflare R2 bucket. Browsers upload and download straight to it with signed URLs (`core/blob.js`); without these env vars the drop page says uploads aren't on yet.
+   - Create bucket `150ct-drop`. Settings > CORS policy:
+     `[{"AllowedOrigins":["https://150ct.com","https://www.150ct.com"],"AllowedMethods":["GET","PUT","HEAD"],"AllowedHeaders":["content-type"],"ExposeHeaders":["content-length"],"MaxAgeSeconds":86400}]`
+   - Settings > Object lifecycle rules: delete objects 30 days after upload (the app hides clips older than that).
+   - R2 > Manage API tokens: Object Read & Write, this bucket only.
+   - Vercel env: `R2_ACCOUNT_ID`, `S3_BUCKET`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` (`S3_ENDPOINT` + `S3_REGION` instead of the account id for any other S3-compatible store). `npm run dev` uses an in-memory bucket.
+4. Domains: add `150ct.com` (primary) and `150ct.app` set to redirect to it. In Namecheap Advanced DNS, remove the parking records and add the A / CNAME records Vercel shows.

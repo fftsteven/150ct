@@ -1,0 +1,7 @@
+/* Video drop: deep purple ground, blue camcorder, red record light. Layout comes from /shared/app.css. */
+:root{--hero:#5b3cc4;--acc:#ffd23f;--slot:#5b3cc4;--rec:#e5484d}
+.hero .sprite svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+.blink{animation:blink 1.4s steps(1) infinite}
+@keyframes blink{0%,55%{opacity:1}56%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.blink{animation:none}}
+@media(max-width:600px){.hero .sprite{max-width:120px}}

@@ -13,6 +13,15 @@ const api = await build({
       const m = mockRedis();
       try { const saved = JSON.parse(localStorage.getItem("150ct-preview-db") || "null"); if (saved) m.load(saved); } catch {}
       globalThis.__MOCK_REDIS = m;
+      // Video drop files live in memory as blob: URLs (gone after a reload).
+      const files = new Map();
+      globalThis.__MOCK_BLOB = {
+        putUrl: async (key) => "preview-put:" + key,
+        getUrl: async (key) => files.get(key)?.url || "",
+        size: async (key) => files.get(key)?.size ?? null,
+        del: async (key) => { const f = files.get(key); if (f) URL.revokeObjectURL(f.url); files.delete(key); },
+      };
+      export const blobPut = (url, file) => { const key = url.slice(12); files.set(key, { size: file.size, url: URL.createObjectURL(file) }); };
       export { handle } from "./core/handler.js";
       export const save = () => { try { localStorage.setItem("150ct-preview-db", JSON.stringify(m.dump())); } catch {} };`,
     resolveDir: ".", loader: "js",
@@ -48,7 +57,8 @@ const SHIM = `(function(){
     get href(){return P.__ORIGIN+R.path+R.search+R.hash}, set href(v){P.__NAV(v)},
     replace:function(a,b,url){R.hash=""}
   };
-  window.fetch=function(u,o){return P.__FETCH(u,o)};
+  window.fetch=function(u,o){return String(u).indexOf("blob:")===0?P.fetch(u,o):P.__FETCH(u,o)};
+  window.__PUT150=function(url,file,type,onp){onp(1);P.API.blobPut(url,file);return Promise.resolve()};
   document.addEventListener("click",function(e){
     var a=e.target.closest&&e.target.closest("a[href]");if(!a||a.target==="_blank")return;
     var h=a.getAttribute("href");
@@ -84,6 +94,8 @@ const pages = {
   golfView: await page("apps/golf/view.html"),
   splitCreate: await page("apps/split/new.html"),
   splitView: await page("apps/split/view.html"),
+  dropCreate: await page("apps/drop/new.html"),
+  dropView: await page("apps/drop/view.html"),
   grams: await page("apps/grams/new.html"),
 };
 for (const f of await readdir("public/compare")) if (f.endsWith(".html")) pages["c_" + f.slice(0, -5)] = await page("compare/" + f);
@@ -114,7 +126,7 @@ function route(u){
   var x=new URL(u, __ORIGIN);
   window.__ROUTE={path:x.pathname,search:x.search,hash:x.hash};
   var p=x.pathname.replace(/\\/$/,"")||"/";
-  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
+  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/drop"?"dropCreate":/^\\/drop\\/[a-z0-9]+$/.test(p)?"dropView":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
   document.getElementById("url").textContent="150ct.com"+(p==="/"?"/":p)+x.search;
   document.getElementById("f").srcdoc=PAGES[key];
 }

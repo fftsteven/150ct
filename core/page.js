@@ -1,11 +1,11 @@
-// Guest pages (/potluck/<slug>, /meet/<slug>, /gift/<slug>, /registry/<slug>, /squares/<slug>, /golf/<slug>, /split/<slug>) with the event name in the link preview,
+// Guest pages (/potluck/<slug>, /meet/<slug>, /gift/<slug>, /registry/<slug>, /squares/<slug>, /golf/<slug>, /split/<slug>, /drop/<slug>) with the event name in the link preview,
 // so a link pasted in a group chat shows "Thanksgiving at Dana's" instead of just "Potluck".
 // The page itself is the static view.html; only <title> and og:title change.
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { loadLink, SLUG_RE } from "./links.js";
 
-const APPS = new Set(["potluck", "meet", "gift", "registry", "squares", "golf", "split"]);
+const APPS = new Set(["potluck", "meet", "gift", "registry", "squares", "golf", "split", "drop"]);
 const cache = {};
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
@@ -22,7 +22,7 @@ export async function page(request) {
   let html = await viewHtml(app);
   try {
     const link = SLUG_RE.test(slug) ? await loadLink(slug) : null;
-    const title = link?.type === app ? link.data?.title : "";
+    const title = link?.type === app ? link.data?.title || link.data?.q || "" : "";
     if (title) {
       html = html
         .replace(/<title>[^<]*<\/title>/, `<title>${esc(title)} · 150ct</title>`)

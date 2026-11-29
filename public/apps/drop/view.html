@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Video drop · 150ct</title>
+<meta name="description" content="Record a quick answer. Free, no app, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Video drop">
+<meta property="og:description" content="Record a quick answer from your phone. No app, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-drop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/drop/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/drop/lib.js"></script>
+<style>
+.col{max-width:720px}
+.hero h1{font-size:clamp(26px,4.6vw,44px)}
+.ask{display:grid;gap:12px;max-width:520px}
+.ask .btn{width:100%;min-height:56px;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:10px}
+.ask .btn i{width:14px;height:14px;border-radius:50%;background:var(--rec);flex:none}
+.ask .f{display:grid;gap:6px}
+.ups{display:grid;gap:8px;margin-top:12px}
+.up{display:grid;gap:6px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.up .bar{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.up .bar span{display:block;height:100%;width:0;background:var(--hero);transition:width .2s}
+.up.err{border-color:var(--rec)}
+.up.err .bar{display:none}
+.sec{margin-top:34px}
+.host .sec{margin:0 0 34px}
+.sec .hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.sec h2{margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.clip{background:var(--panel);border:2px solid var(--line);border-radius:10px;overflow:hidden;display:grid;grid-template-rows:auto 1fr}
+.clip video,.clip img{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;display:block}
+.clip .meta{padding:8px 10px;display:grid;gap:2px}
+.clip .meta b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.clip .meta span{color:var(--mute);font-size:13px}
+.clip .acts{display:flex;gap:12px;padding:0 10px 6px}
+.clip .acts a,.clip .acts button{font:600 14px "Work Sans",sans-serif;color:var(--ink);background:transparent;border:0;padding:0;min-height:36px;display:inline-flex;align-items:center;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.clip .acts .del{color:var(--rec);margin-left:auto}
+.saveall{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.saveall .lnk{font:600 14px "Work Sans",sans-serif;color:var(--ink);background:transparent;border:0;padding:0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+/* Recorder: full screen, the question on top, one big button. */
+.rec{position:fixed;inset:0;z-index:50;background:#000;color:#fff;overflow:hidden}
+.rec video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.rec video.mirror{transform:scaleX(-1)}
+.rec video.review{top:calc(76px + env(safe-area-inset-top));height:calc(100% - 196px - env(safe-area-inset-top) - env(safe-area-inset-bottom));object-fit:contain}
+.rec .top{position:absolute;left:0;right:0;top:0;padding:max(14px,env(safe-area-inset-top)) 64px 28px;background:linear-gradient(rgba(0,0,0,.65),transparent);text-align:center}
+.rec .top p{margin:0;font:700 clamp(18px,4.6vw,28px)/1.2 Silkscreen,monospace;text-wrap:balance;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.rec .x{position:absolute;top:max(10px,env(safe-area-inset-top));left:10px;width:44px;height:44px;border:0;border-radius:50%;background:rgba(0,0,0,.45);color:#fff;font-size:24px;z-index:2}
+.rec .bot{position:absolute;left:0;right:0;bottom:0;padding:28px 16px max(20px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.7));display:grid;justify-items:center;gap:12px}
+.rec .ctl{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;width:100%;max-width:420px}
+.rec .time{font:700 18px Silkscreen,monospace;justify-self:start;font-variant-numeric:tabular-nums}
+.rec .time.on{color:#ff8a80}
+.rec .go{width:78px;height:78px;border-radius:50%;border:5px solid #fff;background:transparent;display:grid;place-items:center;padding:0}
+.rec .go span{width:58px;height:58px;border-radius:50%;background:var(--rec);transition:all .2s}
+.rec .go.on span{width:30px;height:30px;border-radius:6px}
+.rec .flip{justify-self:end;min-height:44px;padding:0 14px;border:2px solid rgba(255,255,255,.6);border-radius:999px;background:rgba(0,0,0,.35);color:#fff;font:600 14px "Work Sans",sans-serif}
+.rec .msg{margin:0;font-size:15px;text-align:center;max-width:420px}
+.rec .two{display:flex;gap:10px;width:100%;max-width:420px}
+.rec .two .btn{flex:1;min-height:52px}
+.rec .two .btn.ghost{color:#fff;border-color:#fff}
+.rec .two .btn:not(.ghost){background:#fff;color:#000;border-color:#fff}
+.rec .center{position:absolute;inset:0;display:grid;place-items:center;padding:90px 24px;text-align:center}
+.rec .center p{max-width:360px;margin:0 0 14px}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/shared/send.js"></script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<div id="admin"></div>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1 id="title">Loading…</h1>
+      <div class="det" id="det"></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Video camera"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap col" id="main" hidden>
+    <div class="notice" id="off" hidden><span>Uploads aren't switched on yet. Check back soon.</span></div>
+    <div class="ask" id="ask">
+      <div class="f"><label for="name">Your name</label><input id="name" maxlength="40" placeholder="So they know who it's from" autocomplete="given-name"></div>
+      <button class="btn" id="recBtn" type="button"><i aria-hidden="true"></i>Record your answer</button>
+      <button class="btn ghost" id="fileBtn" type="button">Add a photo or video</button>
+      <input type="file" id="file" accept="video/*,image/*" multiple hidden>
+      <p class="hint" id="askHint">Up to 30 seconds. No app needed.</p>
+    </div>
+    <div class="ups" id="ups" aria-live="polite"></div>
+    <section class="sec" id="clipsSec" hidden>
+      <div class="hd"><h2 id="clipsH"></h2><div class="saveall" id="saveRow" hidden><button class="btn" id="saveAll" type="button">Save all</button><button class="lnk" id="zipAll" type="button" hidden>Download zip</button></div></div>
+      <p class="status" id="saveSt" aria-live="polite" style="margin:-4px 0 10px"></p>
+      <div class="grid" id="grid"></div>
+    </section>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="nudge" id="nudge" hidden><p><b>Sent.</b>Got your own party coming up? Make a video drop in a minute.</p><a class="btn" href="/drop">Make your own</a></div>
+  </div>
+  <div class="wrap" id="missing" hidden><p class="hint" id="missingText"></p><p><a href="/drop">Make a video drop</a></p></div>
+</main>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, clips delete themselves after 30 days.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="/drop">Make your own</a></div></footer>
+
+<div class="rec" id="rec" hidden role="dialog" aria-modal="true" aria-label="Record your answer">
+  <video id="live" playsinline muted autoplay></video>
+  <button class="x" id="recX" type="button" aria-label="Close">×</button>
+  <div class="top"><p id="recQ"></p></div>
+  <div class="center" id="recErr" hidden><div><p id="recErrT"></p><button class="btn" id="recErrFile" type="button" style="background:#fff;color:#000;border-color:#fff">Add a video instead</button></div></div>
+  <div class="bot" id="recBot">
+    <div class="ctl" id="recRow"><span class="time" id="recT">0:30</span><button class="go" id="go" type="button" aria-label="Start recording"><span></span></button><button class="flip" id="flip" type="button">Flip</button></div>
+    <div class="two" id="recDone" hidden><button class="btn ghost" id="redo" type="button">Redo</button><button class="btn" id="sendIt" type="button">Send it</button></div>
+  </div>
+</div>
+
+<script>
+{
+const {cam,esc,copyText,fmtDay,ago,mb,recType,typeOf,zip}=window.D;
+const $=id=>document.getElementById(id);
+const slug=location.pathname.split("/").filter(Boolean).pop();
+const guestUrl=location.origin+"/drop/"+slug;
+const MAX_SEC=30;
+$("sprite").innerHTML=cam();
+
+let hostKey="";
+try{
+  const m=location.hash.match(/host=([a-z0-9]+)/);
+  if(m){hostKey=m[1];localStorage.setItem("150ct-host-"+slug,hostKey);history.replaceState(null,"",location.pathname)}
+  else hostKey=localStorage.getItem("150ct-host-"+slug)||"";
+}catch(e){}
+
+// One identity per browser, shared with the other apps.
+let myId="",myName="";
+try{const s=JSON.parse(localStorage.getItem("150ct-me")||"null");if(s){myId=s.id||"";myName=s.name||""}}catch(e){}
+if(!/^[a-z0-9]{20,40}$/.test(myId))myId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);
+const saveMe=()=>{try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:myName}))}catch(e){}};
+saveMe();
+$("name").value=myName;
+$("name").addEventListener("input",()=>{myName=$("name").value.trim();saveMe()});
+
+let ev=null,isHost=false,clips=[],state={total:0,max:50},off=false,sent=false;
+const hdr=()=>hostKey?{"x-host-key":hostKey}:{};
+const status=t=>$("status").textContent=t;
+const api=async(body)=>{
+  const r=await fetch(`/api/drop?slug=${encodeURIComponent(slug)}`,{method:"POST",headers:{"content-type":"application/json",...hdr()},body:JSON.stringify({id:myId,...body})});
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(j.error||"Something went wrong. Try again.");
+  return j;
+};
+
+function renderEvent(){
+  document.title=(ev.title||ev.q)+" · 150ct";
+  $("title").textContent=ev.q;
+  $("det").innerHTML=[
+    ev.title&&`<div><b>For</b><span>${esc(ev.title)}</span></div>`,
+    ev.date&&`<div><b>When</b><span>${esc(fmtDay(ev.date))}</span></div>`,
+  ].filter(Boolean).join("");
+  $("recQ").textContent=ev.q;
+  $("main").hidden=false;
+}
+
+// Cards are keyed by file so a refresh never restarts a video someone is watching.
+const cards=new Map();
+function card(c){
+  const el=document.createElement("div");el.className="clip";el.dataset.k=c.k;
+  const media=c.t==="v"?`<video src="${esc(c.url)}#t=0.1" preload="metadata" playsinline controls></video>`:`<img src="${esc(c.url)}" alt="Photo from ${esc(c.n||"a guest")}" loading="lazy">`;
+  el.innerHTML=`${media}<div class="meta"><b>${esc(c.n||"Guest")}${c.mine?" (you)":""}</b><span data-ago></span></div><div class="acts"><a href="${esc(c.dl)}" download>Save</a>${c.mine||isHost?`<button type="button" class="del" data-del="${esc(c.k)}">Remove</button>`:""}</div>`;
+  return el;
+}
+function renderClips(){
+  const show=isHost||ev.show;
+  const list=show?clips:clips.filter(c=>c.mine);
+  $("clipsSec").hidden=!list.length&&!isHost;
+  $("clipsH").textContent=isHost?`Clips · ${state.total} of ${state.max}`:show?`Everyone's clips · ${list.length}`:"Your clips";
+  $("saveRow").hidden=!isHost||!list.length;
+  const keep=new Set(list.map(c=>c.k));
+  for(const [k,el] of cards)if(!keep.has(k)){el.remove();cards.delete(k)}
+  const g=$("grid");
+  list.forEach((c,i)=>{
+    let el=cards.get(c.k);
+    if(!el){el=card(c);cards.set(c.k,el)}
+    el.querySelector("[data-ago]").textContent=ago(c.at);
+    if(g.children[i]!==el)g.insertBefore(el,g.children[i]||null);
+  });
+  if(isHost&&!list.length&&!g.querySelector(".empty"))g.innerHTML=`<p class="empty">No clips yet. Send the link, and answers show up here.</p>`;
+  if(list.length)g.querySelector(".empty")?.remove();
+  const full=state.total>=state.max;
+  $("recBtn").disabled=$("fileBtn").disabled=off||full;
+  $("askHint").textContent=off?"":full?"This drop is full.":"Up to 30 seconds. No app needed.";
+  $("off").hidden=!off;
+}
+function setClips(j){
+  // Keep the URL a card already has, so videos don't reload.
+  const prev=new Map(clips.map(c=>[c.k,c]));
+  clips=(j.clips||[]).map(c=>prev.get(c.k)?{...c,url:prev.get(c.k).url,dl:prev.get(c.k).dl}:c);
+  state={total:j.total||0,max:j.max||50};off=!!j.off;
+  renderClips();
+}
+
+function renderAdmin(){
+  if($("admin").dataset.on)return;
+  $("admin").dataset.on="1";
+  $("admin").innerHTML=hostPanel({url:guestUrl,hostUrl:guestUrl+"#host="+hostKey,edit:{href:"/drop?edit="+slug,label:"Edit question"}});
+}
+
+async function load(){
+  try{
+    const [r,d]=await Promise.all([
+      fetch(`/api/links?slug=${encodeURIComponent(slug)}&me=${myId}`,{headers:hdr(),cache:"no-store"}),
+      fetch(`/api/drop?slug=${encodeURIComponent(slug)}&me=${myId}`,{headers:hdr(),cache:"no-store"}),
+    ]);
+    const j=await r.json();
+    if(!r.ok){$("title").textContent="Not found";$("missingText").textContent=j.error||"This video drop doesn't exist.";$("missing").hidden=false;$("main").hidden=true;return}
+    const first=!ev;
+    ev=j.link.data;
+    if(first){
+      isHost=j.isHost;if(!isHost&&hostKey){hostKey="";try{localStorage.removeItem("150ct-host-"+slug)}catch(e){}}
+      // The host is here to collect: clips first, their own answer below.
+      if(isHost){$("main").classList.add("host");$("main").prepend($("clipsSec"));$("recBtn").lastChild.textContent="Record your own";}
+    }
+    renderEvent();
+    if(isHost)renderAdmin();
+    if(d.ok)setClips(await d.json());
+  }catch(e){if(!ev)$("title").textContent="Couldn't load this"}
+}
+
+// ---- Upload: ask for a signed URL, send the file straight to storage, then confirm.
+function put(url,file,type,onp){
+  if(window.__PUT150)return window.__PUT150(url,file,type,onp);
+  return new Promise((res,rej)=>{
+    const x=new XMLHttpRequest();
+    x.open("PUT",url);x.setRequestHeader("content-type",type);
+    x.upload.onprogress=e=>{if(e.lengthComputable)onp(e.loaded/e.total)};
+    x.onload=()=>x.status<300?res():rej(new Error("Upload failed ("+x.status+"). Try again."));
+    x.onerror=()=>rej(new Error("Upload failed. Check your connection and try again."));
+    x.send(file);
+  });
+}
+async function upload(file,label){
+  const type=typeOf(file);
+  const row=document.createElement("div");row.className="up";
+  row.innerHTML=`<span>${esc(label)} · ${mb(file.size)} · <b>Sending…</b></span><div class="bar"><span></span></div>`;
+  $("ups").appendChild(row);
+  const say=t=>row.querySelector("b").textContent=t;
+  try{
+    if(!/^(video|image)\//.test(type))throw new Error("That isn't a photo or video.");
+    const s=await api({act:"start",type,size:file.size});
+    await put(s.url,file,type,p=>{row.querySelector(".bar span").style.width=Math.round(p*100)+"%";say(Math.round(p*100)+"%")});
+    say("Saving…");
+    setClips(await api({act:"done",k:s.k,n:myName}));
+    row.remove();sent=true;
+    if(!isHost)$("nudge").hidden=false;
+  }catch(e){row.classList.add("err");say(e.message||"Couldn't send that.");setTimeout(()=>row.remove(),8000)}
+}
+const needName=()=>{if(myName)return false;$("name").focus();status("Add your name first.");return true};
+$("fileBtn").addEventListener("click",()=>{if(needName())return;status("");$("file").click()});
+$("file").addEventListener("change",async e=>{
+  const files=[...e.target.files];e.target.value="";
+  for(const f of files)await upload(f,f.type.startsWith("image/")?"Photo":"Video");
+});
+
+// ---- Recorder
+let stream=null,rec=null,chunks=[],tick=null,secs=0,facing="user",take=null,takeUrl="";
+const live=$("live");
+function recUI(mode){ // "ready" | "on" | "review" | "error"
+  $("recErr").hidden=mode!=="error";
+  $("recRow").hidden=mode==="review"||mode==="error";
+  $("recDone").hidden=mode!=="review";
+  $("go").classList.toggle("on",mode==="on");
+  $("go").setAttribute("aria-label",mode==="on"?"Stop recording":"Start recording");
+  $("flip").hidden=mode==="on";
+  $("recT").classList.toggle("on",mode==="on");
+}
+const fmtT=s=>"0:"+String(Math.max(0,s)).padStart(2,"0");
+async function startCam(){
+  stopCam();
+  try{
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30}},audio:true});
+  }catch(e){
+    $("recErrT").textContent=e&&e.name==="NotAllowedError"?"The camera is blocked. Allow it in your browser settings, or add a video you already took.":"Couldn't open the camera on this device. You can add a video you already took.";
+    recUI("error");return;
+  }
+  live.srcObject=stream;live.muted=true;live.controls=false;live.classList.remove("review");
+  live.classList.toggle("mirror",facing==="user");
+  try{await live.play()}catch(e){}
+  $("recT").textContent=fmtT(MAX_SEC);
+  recUI("ready");
+}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function openRec(){
+  if(needName())return;status("");
+  if(!navigator.mediaDevices?.getUserMedia||recType()===null){$("file").click();return}
+  $("rec").hidden=false;document.body.style.overflow="hidden";
+  await startCam();
+}
+function closeRec(){
+  if(rec&&rec.state!=="inactive"){rec.onstop=null;rec.stop()}
+  clearInterval(tick);stopCam();
+  if(takeUrl){URL.revokeObjectURL(takeUrl);takeUrl=""}
+  live.removeAttribute("src");live.srcObject=null;take=null;
+  $("rec").hidden=true;document.body.style.overflow="";
+}
+function startRec(){
+  const t=recType();chunks=[];
+  try{rec=new MediaRecorder(stream,{...(t?{mimeType:t}:{}),videoBitsPerSecond:2500000,audioBitsPerSecond:128000})}
+  catch(e){rec=new MediaRecorder(stream)}
+  rec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  rec.onstop=()=>{
+    const type=(rec.mimeType||t||"video/webm").split(";")[0];
+    take=new Blob(chunks,{type});
+    stopCam();
+    takeUrl=URL.createObjectURL(take);
+    live.srcObject=null;live.src=takeUrl;live.muted=false;live.controls=true;live.classList.remove("mirror");live.classList.add("review");
+    recUI("review");
+  };
+  rec.start(500);secs=0;recUI("on");
+  tick=setInterval(()=>{secs++;$("recT").textContent=fmtT(MAX_SEC-secs);if(secs>=MAX_SEC)stopRec()},1000);
+}
+function stopRec(){clearInterval(tick);if(rec&&rec.state!=="inactive")rec.stop()}
+$("recBtn").addEventListener("click",openRec);
+$("recX").addEventListener("click",closeRec);
+$("go").addEventListener("click",()=>{if(rec&&rec.state==="recording")stopRec();else if(stream)startRec()});
+$("flip").addEventListener("click",()=>{facing=facing==="user"?"environment":"user";startCam()});
+$("redo").addEventListener("click",()=>{if(takeUrl){URL.revokeObjectURL(takeUrl);takeUrl=""}take=null;live.removeAttribute("src");startCam()});
+$("sendIt").addEventListener("click",()=>{
+  if(!take)return;
+  const ext=take.type.includes("mp4")?"mp4":"webm";
+  const f=new File([take],"answer."+ext,{type:take.type});
+  closeRec();upload(f,"Your answer");
+});
+$("recErrFile").addEventListener("click",()=>{closeRec();$("file").click()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("rec").hidden)closeRec()});
+
+// ---- Host: save everything. Phones get the share sheet (Save to Photos), computers a zip.
+let ready=null;
+const nameOf=(c,i)=>`${String(i+1).padStart(2,"0")} ${(c.n||"Guest").replace(/[\\/:*?"<>|]/g,"")}.${c.k.split(".").pop()}`;
+const TYPE={mp4:"video/mp4",webm:"video/webm",mov:"video/quicktime",jpg:"image/jpeg",png:"image/png",heic:"image/heic",heif:"image/heif",webp:"image/webp",gif:"image/gif"};
+async function fetchAll(say){
+  const out=[];
+  for(const [i,c] of clips.entries()){
+    say(`Getting ${i+1} of ${clips.length}…`);
+    const r=await fetch(c.url);if(!r.ok)throw new Error("Couldn't get a clip. Try again.");
+    const b=await r.blob();
+    out.push({name:nameOf(c,i),blob:b,type:b.type||TYPE[c.k.split(".").pop()]});
+  }
+  return out;
+}
+const phone=()=>matchMedia("(pointer:coarse)").matches&&!!navigator.canShare;
+async function saveZip(){
+  const st=t=>$("saveSt").textContent=t;
+  try{
+    const files=await fetchAll(st);st("Making the zip…");
+    const z=await zip(files),a=document.createElement("a");
+    a.href=URL.createObjectURL(z);a.download=((ev.title||"video drop").replace(/[\\/:*?"<>|]/g,"")||"video drop")+" (150ct).zip";
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),6e4);
+    st(`Saved ${files.length} in one zip.`);
+  }catch(e){st(e.message||"Couldn't make the zip.")}
+}
+$("saveAll").addEventListener("click",async()=>{
+  const b=$("saveAll"),st=t=>$("saveSt").textContent=t;
+  if(!phone()){b.disabled=true;await saveZip();b.disabled=false;return}
+  // Two taps: the first fetches, the second opens the share sheet (it needs a fresh tap).
+  if(ready){
+    try{await navigator.share({files:ready});st("")}catch(e){if(e.name!=="AbortError")st("Couldn't open the share sheet. Try Download zip.")}
+    return;
+  }
+  b.disabled=true;
+  try{
+    const files=(await fetchAll(st)).map(f=>new File([f.blob],f.name,{type:f.type}));
+    if(!navigator.canShare({files})){st("This phone can't save them all at once. Try Download zip.");$("zipAll").hidden=false;return}
+    ready=files;b.textContent=`Save ${files.length} to your phone`;st("Ready. Tap to save.");
+  }catch(e){st(e.message||"Couldn't get the clips.")}
+  finally{b.disabled=false}
+});
+$("zipAll").addEventListener("click",saveZip);
+
+$("grid").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-del]");if(!b)return;
+  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again";setTimeout(()=>{b.dataset.armed="";b.textContent="Remove"},3000);return}
+  b.disabled=true;
+  try{setClips(await api({act:"del",k:b.dataset.del}));ready=null;$("saveAll").textContent="Save all"}catch(err){status(err.message)}
+});
+
+$("admin").addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){const ok=await copyText(c.dataset.copy);c.textContent=ok?"Copied":"Couldn't copy";if(!ok){const code=c.parentElement.querySelector("code");if(code)getSelection().selectAllChildren(code)}setTimeout(()=>c.textContent=c.dataset.label||"Copy",1800);return}
+  if(e.target.id==="share"){await send150({title:ev.title||"Video drop",text:`${ev.q}\nRecord a quick answer, no app needed:`,url:guestUrl},e.target);return}
+  if(e.target.id==="delEv"){
+    const b=e.target;
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete it and every clip";return}
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}`,{method:"DELETE",headers:hdr()});
+    if(r.ok){try{localStorage.removeItem("150ct-host-"+slug)}catch(err){}location.href="/drop"}else b.textContent="Couldn't delete";
+  }
+});
+
+load();
+// The host sees answers come in. Guests don't need to poll.
+setInterval(()=>{if(isHost&&!document.hidden&&$("rec").hidden)load()},8000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ev&&$("rec").hidden)load()});
+}
+</script>
+</body>
+</html>
