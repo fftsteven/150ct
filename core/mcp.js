@@ -8,11 +8,12 @@
 import { APPS } from "../apps/index.js";
 import { createLink } from "./links.js";
 import { limited } from "./ratelimit.js";
+import { toolUi, uiResources, readUi } from "./mcp-ui.js";
 import "../public/shared/tz.js"; // sets globalThis.TZ, shared with the Time zones page
 
 const SITE = "https://150ct.com";
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
-const INFO = { name: "150ct", title: "150ct", version: "1.1.0", websiteUrl: SITE };
+const INFO = { name: "150ct", title: "150ct", version: "1.2.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
   "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners, and compares times across time zones for a group. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
@@ -323,8 +324,11 @@ export function timeZones(a) {
 }
 
 // The directory reads annotations.title, older clients read the top-level title. Send both.
-const listed = TOOLS.map(({ name, title, description, inputSchema, outputSchema, annotations }) =>
-  ({ name, title, description, inputSchema, outputSchema, annotations: { title, ...annotations } }));
+// Tools with a card (MCP Apps) also carry _meta.ui.resourceUri; other clients ignore it.
+const listed = TOOLS.map(({ name, title, description, inputSchema, outputSchema, annotations }) => {
+  const meta = toolUi(name);
+  return { name, title, description, inputSchema, outputSchema, annotations: { title, ...annotations }, ...(meta && { _meta: meta }) };
+});
 
 const reply = (id, result) => ({ jsonrpc: "2.0", id, result });
 const error = (id, code, message) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
@@ -336,10 +340,16 @@ async function rpc(msg, request) {
 
   if (method === "initialize") {
     const v = VERSIONS.includes(params.protocolVersion) ? params.protocolVersion : VERSIONS[0];
-    return reply(id, { protocolVersion: v, capabilities: { tools: { listChanged: false } }, serverInfo: INFO, instructions: INSTRUCTIONS });
+    return reply(id, { protocolVersion: v, capabilities: { tools: { listChanged: false }, resources: { listChanged: false } }, serverInfo: INFO, instructions: INSTRUCTIONS });
   }
   if (method === "ping") return reply(id, {});
   if (method === "tools/list") return reply(id, { tools: listed });
+  if (method === "resources/list") return reply(id, { resources: uiResources() });
+  if (method === "resources/templates/list") return reply(id, { resourceTemplates: [] });
+  if (method === "resources/read") {
+    const out = readUi(params.uri);
+    return out ? reply(id, out) : error(id, -32002, "Resource not found: " + params.uri);
+  }
   if (method === "tools/call") {
     const tool = TOOLS.find((t) => t.name === params.name);
     if (!tool) return error(id, -32602, "Unknown tool: " + params.name);
