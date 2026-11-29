@@ -77,6 +77,10 @@
     {
       "source": "/grams",
       "destination": "/apps/grams/new"
+    },
+    {
+      "source": "/tz",
+      "destination": "/apps/tz/new"
     }
   ],
   "functions": {

@@ -62,6 +62,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
 .guide .more{list-style:none;padding:0}
 .guide .more li{margin:0 0 10px}
 .guide table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:16px}
+.guide .ex a,.guide code{overflow-wrap:anywhere;word-break:break-word}
 .guide th,.guide td{text-align:left;padding:8px 10px;border-bottom:1px solid rgba(60,58,79,.15);vertical-align:top}
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebPage", "name": "Use 150ct in ChatGPT and Claude", "url": "https://150ct.com/ai", "description": "Add 150ct to ChatGPT, Claude or any AI app that supports MCP. Ask for a potluck sheet, date poll, Secret Santa draw or gift registry and get a real link to send to the group.", "dateModified": "2026-11-28", "isPartOf": {"@id": "https://150ct.com/#site"}}</script>
@@ -91,6 +92,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <li>"Make a football squares grid for the game, $5 a square."</li>
     <li>"Make a golf scorecard for me, Dan, Priya and Leo at Rancho Park, with skins."</li>
     <li>"Start a tab for our Tahoe trip with me, Sam, Jo and Lee."</li>
+    <li>"What time is 5 PM Los Angeles in Seoul and London next Thursday?"</li>
     <li>"Set up an Imposter game for tonight with our own words."</li>
     <li>"How many grams is 2/3 cup of brown sugar?"</li>
   </ul>
@@ -106,9 +108,54 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <tr><td>create_party_game</td><td>Imposter or Mafia room. Everyone joins on their own phone and gets a secret word or role. The AI never sees the words or roles.</td></tr>
     <tr><td>create_expense_split</td><td>Shared tab for a trip or dinner. Anyone adds what they paid, it shows who owes who in the fewest payments. No money handled.</td></tr>
     <tr><td>create_squares</td><td>Football squares grid. Guests tap their own squares, the host locks it to draw the numbers. No money handled.</td></tr>
+    <tr><td>compare_time_zones</td><td>Shows one day in several cities' local times: converts a time, or lists the hours everyone is awake. Returns a link, stores nothing. Read only.</td></tr>
     <tr><td>cups_to_grams</td><td>Converts cups and spoons of 21 baking ingredients to grams. Read only.</td></tr>
   </table>
   <p>Each link tool gives back a link for the group and a private host link for you. The host link lets you edit or delete it, so keep it to yourself.</p>
+
+  <h2>Prefill links</h2>
+  <p>No MCP? Any AI app, or you, can build a link that opens a 150ct tool with the form already filled in. Nothing is made until you open it and tap the button, so you still check it first.</p>
+  <ul>
+    <li>URL-encode values (a space is %20).</li>
+    <li>Lists are comma separated. Use | instead when an item has a comma in it.</li>
+    <li>Dates are YYYY-MM-DD. Anything unknown or invalid is ignored.</li>
+  </ul>
+  <table>
+    <tr><th>Tool</th><th>Parameters</th></tr>
+    <tr><td><a href="/potluck">Potluck</a><br><code>150ct.com/potluck</code></td><td>title, date (YYYY-MM-DD), time (18:30 or 6:30pm), where, note, dishes (list), t (template: thanksgiving, christmas, nye, birthday, custom)</td></tr>
+    <tr><td><a href="/meet">When works</a><br><code>150ct.com/meet</code></td><td>title, days (list of YYYY-MM-DD, or a range like 2026-12-01..2026-12-07; past days are skipped), hours (one window for every day, like 17-22 or 5pm-10pm)</td></tr>
+    <tr><td><a href="/gift">Gift exchange</a><br><code>150ct.com/gift</code></td><td>title, names (list), budget, date, apart (pairs who shouldn&#x27;t draw each other, Name/Name, comma separated)</td></tr>
+    <tr><td><a href="/registry">Registry</a><br><code>150ct.com/registry</code></td><td>title, address, date, note, surprise (1), gifts (list; each is a name, optionally name~price~link; separate gifts with | when using links)</td></tr>
+    <tr><td><a href="/squares">Squares</a><br><code>150ct.com/squares</code></td><td>title, top (team across the top), side (team down the side), cost (display only), date</td></tr>
+    <tr><td><a href="/golf">Scorecard</a><br><code>150ct.com/golf</code></td><td>course, date, holes (18 or 9), players (list; Name:handicap turns on handicaps), skins (1), par (9 or 18 numbers)</td></tr>
+    <tr><td><a href="/split">Split</a><br><code>150ct.com/split</code></td><td>title, people (list), date, cur (USD, CAD, EUR, GBP, AUD, MXN, JPY, KRW or INR)</td></tr>
+    <tr><td><a href="/imposter">Imposter</a><br><code>150ct.com/imposter</code></td><td>game (imposter or mafia), title, topics (list: food, places, animals, jobs, home, sports, wear, events), words (your own secret words, list; with no topics, only these are used), imposters (1 to 3), hint (0 hides the topic from the imposter), mafia (1 to 5), doctor (0 or 1), detective (0 or 1)</td></tr>
+    <tr><td><a href="/tz">Time zones</a><br><code>150ct.com/tz</code></td><td>cities (list), names (list, same order as cities), date</td></tr>
+    <tr><td><a href="/grams">To Grams</a><br><code>150ct.com/grams</code></td><td>ing (ingredient), recipe (list of ingredient:amount:unit; units cup, tbsp, tsp; amounts like 2, 0.5, 1/2 or 1 1/2). Ingredients: flour, bread, wheat, sugar, brown, powdered, butter, oil, milk, water, cream, yogurt, honey, maple, oats, rice, cocoa, chips, pb, cornstarch, salt</td></tr>
+    <tr><td><a href="/eat">Where to eat</a><br><code>150ct.com/eat</code></td><td>opener (first line of the text), places (list of restaurant names; each gets a Google Maps link)</td></tr>
+  </table>
+  <p>Examples:</p>
+  <ul class="ex">
+    <li><a href="/potluck?title=Friendsgiving&amp;date=2026-12-12&amp;time=5pm&amp;dishes=Turkey,Stuffing,Pie,Rolls">150ct.com/potluck?title=Friendsgiving&amp;date=2026-12-12&amp;time=5pm&amp;dishes=Turkey,Stuffing,Pie,Rolls</a></li>
+    <li><a href="/potluck?t=christmas&amp;title=Office%20holiday%20lunch&amp;date=2026-12-18&amp;where=Break%20room">150ct.com/potluck?t=christmas&amp;title=Office%20holiday%20lunch&amp;date=2026-12-18&amp;where=Break%20room</a></li>
+    <li><a href="/meet?title=Holiday%20dinner&amp;days=2026-12-11,2026-12-12,2026-12-13">150ct.com/meet?title=Holiday%20dinner&amp;days=2026-12-11,2026-12-12,2026-12-13</a></li>
+    <li><a href="/meet?title=Game%20night&amp;days=2026-12-07..2026-12-11&amp;hours=7pm-11pm">150ct.com/meet?title=Game%20night&amp;days=2026-12-07..2026-12-11&amp;hours=7pm-11pm</a></li>
+    <li><a href="/gift?title=Family%20Secret%20Santa&amp;names=Mom,Dad,Jess,Rachel,Sam&amp;budget=$50&amp;apart=Mom/Dad">150ct.com/gift?title=Family%20Secret%20Santa&amp;names=Mom,Dad,Jess,Rachel,Sam&amp;budget=$50&amp;apart=Mom/Dad</a></li>
+    <li><a href="/gift?names=Ana,Ben,Cy,Dee,Eve,Fay&amp;budget=$30&amp;date=2026-12-20">150ct.com/gift?names=Ana,Ben,Cy,Dee,Eve,Fay&amp;budget=$30&amp;date=2026-12-20</a></li>
+    <li><a href="/registry?title=Maya%27s%20baby%20shower&amp;gifts=Stroller|Car%20seat|Swaddles">150ct.com/registry?title=Maya%27s%20baby%20shower&amp;gifts=Stroller|Car%20seat|Swaddles</a></li>
+    <li><a href="/registry?title=Housewarming&amp;gifts=Dutch%20oven~120~https://example.com/oven|Plant&amp;surprise=1">150ct.com/registry?title=Housewarming&amp;gifts=Dutch%20oven~120~https://example.com/oven|Plant&amp;surprise=1</a></li>
+    <li><a href="/squares?title=Game%20day%20at%20Sam%27s&amp;top=Chiefs&amp;side=Eagles&amp;cost=$5&amp;date=2027-02-07">150ct.com/squares?title=Game%20day%20at%20Sam%27s&amp;top=Chiefs&amp;side=Eagles&amp;cost=$5&amp;date=2027-02-07</a></li>
+    <li><a href="/golf?course=Rancho%20Park&amp;players=Steven,Dan,Priya,Leo&amp;skins=1">150ct.com/golf?course=Rancho%20Park&amp;players=Steven,Dan,Priya,Leo&amp;skins=1</a></li>
+    <li><a href="/golf?course=Pebble%20Beach&amp;holes=9&amp;players=Steven:12,Dan:8">150ct.com/golf?course=Pebble%20Beach&amp;holes=9&amp;players=Steven:12,Dan:8</a></li>
+    <li><a href="/split?title=Tahoe%20trip&amp;people=Me,Sam,Jo,Lee">150ct.com/split?title=Tahoe%20trip&amp;people=Me,Sam,Jo,Lee</a></li>
+    <li><a href="/split?title=Seoul%20trip&amp;people=Steven,Jin,Min&amp;cur=KRW">150ct.com/split?title=Seoul%20trip&amp;people=Steven,Jin,Min&amp;cur=KRW</a></li>
+    <li><a href="/imposter?topics=food,animals&amp;imposters=2">150ct.com/imposter?topics=food,animals&amp;imposters=2</a></li>
+    <li><a href="/imposter?game=mafia&amp;mafia=2&amp;detective=0">150ct.com/imposter?game=mafia&amp;mafia=2&amp;detective=0</a></li>
+    <li><a href="/tz?cities=Los%20Angeles,Seoul,London&amp;names=Steven,Jin,Amy&amp;date=2026-12-03">150ct.com/tz?cities=Los%20Angeles,Seoul,London&amp;names=Steven,Jin,Amy&amp;date=2026-12-03</a></li>
+    <li><a href="/grams?recipe=flour:2:cup,sugar:1/2:cup,butter:1/2:cup,salt:1:tsp">150ct.com/grams?recipe=flour:2:cup,sugar:1/2:cup,butter:1/2:cup,salt:1:tsp</a></li>
+    <li><a href="/grams?ing=brown">150ct.com/grams?ing=brown</a></li>
+    <li><a href="/eat?opener=Dinner%20Friday%3F%20Any%20of%20these&amp;places=Sonoratown|Kato|Bavel">150ct.com/eat?opener=Dinner%20Friday%3F%20Any%20of%20these&amp;places=Sonoratown|Kato|Bavel</a></li>
+  </ul>
 
   <h2>Privacy</h2>
   <p>The AI app sends 150ct only what goes into the link, like the event name, date and names. It's the same as making the link on the site, and it deletes itself after the event. Your chat is never sent to us. See the <a href="/privacy">Privacy Policy</a>.</p>

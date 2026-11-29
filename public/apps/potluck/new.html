@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/potluck/lib.js"></script>
 <script src="/shared/places.js"></script>
 <style>
@@ -196,6 +197,14 @@ async function init(){
     const q=new URLSearchParams(location.search).get("t"),d=new Date(),m=d.getMonth(),day=d.getDate();
     const season=m===10&&day>=28||m===11&&day<=25?"christmas":m===11?"nye":"thanksgiving";
     useTemplate(TEMPLATES[q]?q:season);
+    // Prefill link: /potluck?title=…&date=…&dishes=… fills the form. The host still taps Create.
+    const pre=window.Prefill.read("potluck",location.search);
+    if(pre){
+      if(pre.title){$("title").value=pre.title;titleTouched=true}
+      ["date","time","where","note"].forEach(k=>{if(pre[k])$(k).value=pre[k]});
+      if(pre.dishes){dishes=pre.dishes.map(n=>({n}));renderDishes()}
+      preview();
+    }
   }
 }
 init();

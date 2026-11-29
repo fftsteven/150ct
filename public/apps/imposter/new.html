@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/imposter/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/imposter/lib.js"></script>
 <style>
 .form{display:grid;gap:22px;max-width:560px}
@@ -120,7 +121,7 @@ $("sprite").innerHTML=card();
 let me={};try{me=JSON.parse(localStorage.getItem("150ct-me")||"{}")||{}}catch(e){}
 if(me.name)$("name").value=me.name;
 
-let mode=new URLSearchParams(location.search).get("mode")==="mafia"?"mafia":"imposter",imps=1,mafia=0,topics=new Set(TOPICS.map(t=>t[0]));
+let mode="imposter",imps=1,mafia=0,topics=new Set(TOPICS.map(t=>t[0])),title="";
 const HOW={imposter:"Everyone gets the same word except the imposter. Take turns giving a clue, then vote on who's faking it.",mafia:"Each phone gets a role. At night everyone picks on their phone, the morning shows who was taken, and you vote out loud."};
 function draw(){
   $("mode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
@@ -145,7 +146,7 @@ $("form").addEventListener("submit",async e=>{
   const name=$("name").value.trim();
   if(!editSlug&&!name){st("Type your name so you're in the game.");$("name").focus();return}
   if(mode==="imposter"&&!topics.size&&!words().length){st("Pick a topic or add your own words.");return}
-  const payload={mode,topics:[...topics],custom:words(),imps,hint:$("hint").checked,mafia,doctor:$("doctor").checked,detective:$("detective").checked};
+  const payload={...(title?{title}:{}),mode,topics:[...topics],custom:words(),imps,hint:$("hint").checked,mafia,doctor:$("doctor").checked,detective:$("detective").checked};
   $("submit").disabled=true;st("Saving…");
   try{
     const r=await fetch("/api/links"+(editSlug?"?slug="+encodeURIComponent(editSlug):""),{method:editSlug?"PUT":"POST",headers:{"content-type":"application/json",...(hostKey?{"x-host-key":hostKey}:{})},body:JSON.stringify(editSlug?{data:payload}:{type:"imposter",data:payload})});
@@ -158,7 +159,20 @@ $("form").addEventListener("submit",async e=>{
 });
 
 async function init(){
-  if(!editSlug)return;
+  if(!editSlug){
+    // Prefill link: /imposter?game=mafia&mafia=2 or ?topics=food,animals&words=Lakers. The host still taps Make the room.
+    const pre=window.Prefill.read("imposter",location.search,TOPICS.map(t=>t[0]));
+    if(!pre)return;
+    if(pre.title)title=pre.title;
+    if(pre.mode)mode=pre.mode;
+    if(pre.topics||pre.words)topics=new Set(pre.topics||[]);
+    if(pre.words){$("own").value=pre.words.join("\n");$("ownBox").open=true}
+    if(pre.imps)imps=pre.imps;
+    if(pre.mafia)mafia=pre.mafia;
+    for(const k of ["hint","doctor","detective"])if(pre[k]!=null)$(k).checked=pre[k];
+    draw();
+    return;
+  }
   $("heading").hidden=false;
   $("heading").innerHTML=`Game settings <a href="/imposter/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
   $("submit").textContent="Save";$("nameF").hidden=true;

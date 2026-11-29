@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/squares/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/squares/lib.js"></script>
 <style>
 .form{display:grid;gap:22px;max-width:560px}
@@ -112,7 +113,12 @@ $("form").addEventListener("submit",async e=>{
 });
 
 async function init(){
-  if(!editSlug)return;
+  if(!editSlug){
+    // Prefill link: /squares?title=…&top=…&side=…&cost=… The host still taps Make the grid.
+    const pre=window.Prefill.read("squares",location.search);
+    if(pre)for(const k of F)if(pre[k])$(k).value=pre[k];
+    return;
+  }
   $("heading").hidden=false;
   $("heading").innerHTML=`Edit <a href="/squares/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
   $("submit").textContent="Save";

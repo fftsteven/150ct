@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/golf/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/golf/lib.js"></script>
 <script src="/shared/places.js"></script>
 <style>
@@ -172,7 +173,20 @@ $("form").addEventListener("submit",async e=>{
 });
 
 async function init(){
-  if(!editSlug)return;
+  if(!editSlug){
+    // Prefill link: /golf?course=…&players=Steven:12,Dan&skins=1. The host still taps Make the scorecard.
+    const pre=window.Prefill.read("golf",location.search);
+    if(!pre)return;
+    if(pre.course)$("course").value=pre.course;
+    if(pre.date)$("date").value=pre.date;
+    if(pre.holes)holes=pre.holes;
+    if(pre.par)par=[...pre.par,...Array(18).fill(4)].slice(0,18);
+    if(pre.players)players=pre.players.map(p=>({name:p.name,hcp:p.hcp??""}));
+    if(pre.hcp)$("useHcp").checked=true;
+    if(pre.skins)$("skins").checked=true;
+    drawPlayers();drawHoles();
+    return;
+  }
   $("heading").hidden=false;
   $("heading").innerHTML=`Edit <a href="/golf/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
   $("submit").textContent="Save";

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/eat/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/eat/lib.js"></script>
 <style>
 .form{display:grid;gap:22px}
@@ -116,6 +117,15 @@ try{const s=JSON.parse(localStorage.getItem(KEY)||"null");if(s&&Array.isArray(s.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){}};
 const link=p=>p.url||mapsUrl(p.n);
 $("sprite").innerHTML=shop();
+// Prefill link: /eat?opener=…&places=Sonoratown|Kato adds those places, ticked. Nothing is sent until they tap Send.
+{const pre=window.Prefill.read("eat",location.search);
+if(pre){
+  if(pre.opener)state.opener=pre.opener;
+  if(pre.places){
+    state.places.forEach(p=>p.on=false);
+    for(const n of pre.places){const have=state.places.find(p=>p.n.toLowerCase()===n.toLowerCase());if(have)have.on=true;else state.places.push({n,on:true})}
+  }
+}}
 $("opener").value=state.opener||"";
 
 function text(){

@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/shared/shelf.js"></script>
 <style>
 :root{--hero:#4a6fa5}
@@ -150,6 +151,9 @@ let cur="flour",items=[];
 try{cur=localStorage.getItem("150ct-grams-ing")||cur;items=JSON.parse(localStorage.getItem("150ct-grams-list")||"[]")}catch(e){}
 if(!BY[cur])cur="flour";
 items=items.filter(i=>BY[i.k]&&UNIT[i.u]);
+// Prefill link: /grams?ing=butter&recipe=flour:2:cup,sugar:1/2:cup. Shows that recipe; the list saved on this device is only replaced once they tap something.
+{const pre=window.Prefill.read("grams",location.search,Object.keys(BY));
+if(pre){if(pre.ing)cur=pre.ing;else if(pre.items)cur=pre.items[0].k;if(pre.items)items=pre.items.map(i=>({...i}))}}
 const save=()=>{try{localStorage.setItem("150ct-grams-ing",cur);localStorage.setItem("150ct-grams-list",JSON.stringify(items))}catch(e){}};
 
 function renderChips(){

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/meet/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/meet/lib.js"></script>
 <style>
 .form{display:grid;gap:22px;max-width:560px}
@@ -210,6 +211,15 @@ async function init(){
       if(ev.days[0]){const d=new Date(ev.days[0]+"T12:00:00");view=new Date(d.getFullYear(),d.getMonth(),1)}
       if(ev.hours){Object.entries(ev.hours).forEach(([d,w])=>wins[d]=[...w]);lastWin=[...ev.hours[ev.days.at(-1)]];setHours(true)}
     }catch(e){$("status").textContent="Only the host can edit this.";$("submit").disabled=true}
+  }else{
+    // Prefill link: /meet?title=…&days=…&hours=17-22. The host still taps Get the link.
+    const pre=window.Prefill.read("meet",location.search,today);
+    if(pre){
+      if(pre.title)$("title").value=pre.title;
+      (pre.days||[]).forEach(d=>picked.add(d));
+      if(pre.days){const d=new Date(pre.days[0]+"T12:00:00");view=new Date(d.getFullYear(),d.getMonth(),1)}
+      if(pre.hours){lastWin=[...pre.hours];setHours(true)}
+    }
   }
   render();
 }
