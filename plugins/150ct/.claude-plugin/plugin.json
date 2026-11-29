@@ -1,0 +1,29 @@
+{
+  "name": "150ct",
+  "version": "1.0.0",
+  "description": "Plan get-togethers with free, no sign-up 150ct links: date polls, potlucks, Secret Santa, registries, football squares, golf scorecards, expense splits and time zones. Bundles the 150ct MCP server and a group planning skill.",
+  "author": {
+    "name": "150ct",
+    "email": "150countapp@gmail.com",
+    "url": "https://150ct.com"
+  },
+  "homepage": "https://150ct.com/ai",
+  "repository": "https://github.com/fftsteven/150ct",
+  "license": "MIT",
+  "privacyPolicyUrl": "https://150ct.com/privacy",
+  "icon": ".claude-plugin/icon.png",
+  "keywords": [
+    "planning",
+    "party",
+    "potluck",
+    "secret-santa",
+    "scheduling",
+    "poll",
+    "registry",
+    "expense-split",
+    "time-zones",
+    "golf",
+    "football-squares",
+    "mcp"
+  ]
+}

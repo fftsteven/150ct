@@ -1,0 +1,22 @@
+{
+  "name": "150ct",
+  "owner": {
+    "name": "150ct",
+    "email": "150countapp@gmail.com"
+  },
+  "metadata": {
+    "description": "Free, no sign-up tools for getting together, for Claude.",
+    "version": "1.0.0"
+  },
+  "plugins": [
+    {
+      "name": "150ct",
+      "source": "./plugins/150ct",
+      "description": "Plan get-togethers with free, no sign-up 150ct links: date polls, potlucks, Secret Santa, registries, football squares, golf scorecards, expense splits and time zones.",
+      "version": "1.0.0",
+      "category": "productivity",
+      "homepage": "https://150ct.com/ai",
+      "keywords": ["planning", "party", "potluck", "secret-santa", "scheduling", "expense-split"]
+    }
+  ]
+}
