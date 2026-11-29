@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "150ct": {
+      "type": "http",
+      "url": "https://150ct.com/mcp"
+    }
+  }
+}
