@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/gift/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/gift/lib.js"></script>
 <style>
 .form{display:grid;gap:22px;max-width:560px}
@@ -176,6 +177,15 @@ async function init(){
       $("title").value=ev.title||"";$("budget").value=ev.budget||"";$("date").value=ev.date||"";
     }catch(e){$("status").textContent="Only the host can edit this.";$("submit").disabled=true}
     return;
+  }
+  // Prefill link: /gift?names=…&budget=…&apart=A/B. Nothing is drawn until they tap Draw names.
+  const pre=window.Prefill.read("gift",location.search);
+  if(pre){
+    if(pre.title)$("title").value=pre.title;
+    if(pre.budget)$("budget").value=pre.budget;
+    if(pre.date)$("date").value=pre.date;
+    if(pre.names){names=[...pre.names];while(names.length<3)names.push("")}
+    if(pre.apart)avoid=pre.apart.map(p=>[...p]);
   }
   renderNames();renderAvoid();
 }

@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/registry/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/registry/lib.js"></script>
 <script src="/shared/places.js"></script>
 <style>
@@ -175,6 +176,14 @@ async function init(){
       gifts=(ev.items||[]).map(i=>({k:i.k,url:i.url||"",n:i.n,price:(i.price||"").replace(/^\$+\s*/,""),note:i.note||"",auto:false}));
       gifts.push(blank());
     }catch(e){$("status").textContent="Only the host can edit this.";$("submit").disabled=true}
+  }else{
+    // Prefill link: /registry?title=…&gifts=… The host still taps Make the list.
+    const pre=window.Prefill.read("registry",location.search);
+    if(pre){
+      ["title","address","date","note"].forEach(k=>{if(pre[k])$(k).value=pre[k]});
+      if(pre.surprise)$("surprise").checked=true;
+      if(pre.gifts){gifts=pre.gifts.map(g=>({...blank(),...g}));gifts.push(blank())}
+    }
   }
   render();
 }
