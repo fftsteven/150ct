@@ -4,13 +4,14 @@
 //
 // data  { title, course, date, holes: 9 | 18, par: [3..6] x holes, players: [{ id, name, hcp }],
 //         skins, np }   hcp: handicap strokes or null. np: next player number, so ids never repeat.
-// row   { s: { "<playerId>:<hole>": [strokes | null, at] } }   the boxes this browser last set.
+// row   { s: { "<playerId>:<hole>": [strokes | null, at], "par:<hole>": [3..6, at] } }   the boxes this browser
+//       last set. Par starts as data.par (4 unless the host or an AI app set it) and anyone can change it on the hole.
 //       A page merges every row and the newest `at` for each box wins. null clears a box.
 import { str } from "../../core/util.js";
 
 const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_PLAYERS = 24;
-const KEY_RE = /^(p\d{1,3}):(\d{1,2})$/;
+const KEY_RE = /^(p\d{1,3}|par):(\d{1,2})$/;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const intIn = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
@@ -48,7 +49,7 @@ export default {
 
   eventDate: (data) => data.date || today(),
 
-  // Save the boxes this browser changed: { s: { "p1:7": 5, "p2:7": null } }.
+  // Save the boxes this browser changed: { s: { "p1:7": 5, "p2:7": null, "par:7": 3 } }.
   respond(data, id, input, all) {
     const raw = input.s && typeof input.s === "object" && !Array.isArray(input.s) ? input.s : {};
     const ids = new Set(data.players.map((p) => p.id));
@@ -57,17 +58,18 @@ export default {
     let n = 0;
     for (const [k, v] of Object.entries(raw)) {
       const m = KEY_RE.exec(k);
-      if (!m || !ids.has(m[1])) continue;
+      if (!m || (m[1] !== "par" && !ids.has(m[1]))) continue;
       const hole = Number(m[2]);
       if (hole < 1 || hole > data.holes) continue;
-      if (v !== null && intIn(v, 1, 20) == null) return { error: "Scores go from 1 to 20." };
+      if (m[1] === "par") { if (intIn(v, 3, 6) == null) return { error: "Par goes from 3 to 6." }; }
+      else if (v !== null && intIn(v, 1, 20) == null) return { error: "Scores go from 1 to 20." };
       s[k] = [v, now];
       if (++n >= MAX_PLAYERS * 18) break;
     }
     // Drop boxes for players or holes that no longer exist.
     for (const k of Object.keys(s)) {
       const m = KEY_RE.exec(k);
-      if (!m || !ids.has(m[1]) || Number(m[2]) > data.holes) delete s[k];
+      if (!m || (m[1] !== "par" && !ids.has(m[1])) || Number(m[2]) > data.holes) delete s[k];
     }
     return { row: Object.keys(s).length ? { s } : null };
   },

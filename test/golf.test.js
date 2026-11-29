@@ -63,3 +63,16 @@ test("host edits keep player ids so scores stay with the right person", async ()
   assert.equal(sc["p2:1"], 3);
   assert.equal((await call("POST", "/api/responses" + q, { id: A, s: { "p3:1": 4 } })).status, 200);
 });
+
+test("anyone sets a hole's par during play, newest wins", async () => {
+  const { j } = await call("POST", "/api/links", { type: "golf", data: { players: ["Ana"], holes: 9 } });
+  const q = "?slug=" + j.slug;
+  assert.equal((await call("POST", "/api/responses" + q, { id: A, s: { "par:3": 3, "par:12": 5 } })).status, 200);
+  assert.equal((await call("POST", "/api/responses" + q, { id: B, s: { "par:4": 7 } })).status, 400);
+  assert.equal((await call("POST", "/api/responses" + q, { id: B, s: { "par:4": null } })).status, 400);
+  await tick();
+  await call("POST", "/api/responses" + q, { id: B, s: { "par:3": 4, "p1:3": 3 } });
+  const { ev, sc } = await card(q);
+  assert.deepEqual(ev.par, Array(9).fill(4), "the link's own par stays the default");
+  assert.deepEqual(sc, { "par:3": 4, "p1:3": 3 }, "hole 12 doesn't exist on a 9 hole card");
+});
