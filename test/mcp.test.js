@@ -106,16 +106,16 @@ test("expense split: people and currency, no expenses", async () => {
   assert.ok((await call("create_expense_split", { people: ["Solo"] })).isError);
 });
 
-test("MCP Apps cards for Secret Santa and Potluck", async () => {
+test("MCP Apps cards for every tool", async () => {
   const init = (await rpc("initialize", { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "t", version: "1" } })).j.result;
   assert.ok(init.capabilities.resources);
   const tools = (await rpc("tools/list", {})).j.result.tools;
   const uri = (n) => tools.find((t) => t.name === n)._meta?.ui?.resourceUri;
   assert.equal(uri("create_gift_exchange"), "ui://150ct/gift-exchange.html");
   assert.equal(uri("create_potluck"), "ui://150ct/potluck.html");
-  assert.equal(uri("create_date_poll"), undefined);
   const res = (await rpc("resources/list", {})).j.result.resources;
-  assert.deepEqual(res.map((r) => r.uri).sort(), ["ui://150ct/gift-exchange.html", "ui://150ct/potluck.html"]);
+  for (const t of tools) assert.ok(res.some((r) => r.uri === uri(t.name)), t.name + " has a card");
+  assert.equal(new Set(res.map((r) => r.uri)).size, tools.length);
   for (const r of res) {
     assert.equal(r.mimeType, "text/html;profile=mcp-app");
     const c = (await rpc("resources/read", { uri: r.uri })).j.result.contents[0];
