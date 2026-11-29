@@ -85,6 +85,7 @@ const pages = {
   splitCreate: await page("apps/split/new.html"),
   splitView: await page("apps/split/view.html"),
   grams: await page("apps/grams/new.html"),
+  tz: await page("apps/tz/new.html"),
 };
 for (const f of await readdir("public/compare")) if (f.endsWith(".html")) pages["c_" + f.slice(0, -5)] = await page("compare/" + f);
 
@@ -114,18 +115,22 @@ function route(u){
   var x=new URL(u, __ORIGIN);
   window.__ROUTE={path:x.pathname,search:x.search,hash:x.hash};
   var p=x.pathname.replace(/\\/$/,"")||"/";
-  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
+  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/tz"?"tz":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
   document.getElementById("url").textContent="150ct.com"+(p==="/"?"/":p)+x.search;
   document.getElementById("f").srcdoc=PAGES[key];
 }
 window.__NAV=function(u){stack.push(__ORIGIN+__ROUTE.path+__ROUTE.search);route(u)};
 // No Google key in the preview: /api/places answers from a few sample places so search can be tried.
 var SAMPLE=[["Sonoratown","208 E 8th St, Los Angeles"],["Loqui","8830 Washington Blvd, Culver City"],["Holbox","3655 S Grand Ave, Los Angeles"],["Park's BBQ","955 S Vermont Ave, Los Angeles"],["Kato","777 S Alameda St, Los Angeles"],["Bavel","500 Mateo St, Los Angeles"],["Guelaguetza","3014 W Olympic Blvd, Los Angeles"],["Langer's Deli","704 S Alvarado St, Los Angeles"]].map(function(p,i){return {id:"sample_place_"+i,name:p[0],area:p[1]}});
+// Sample cities for Time zones (live search covers every city).
+var CITIES=[["Los Angeles","CA, USA","America/Los_Angeles"],["New York","NY, USA","America/New_York"],["Chicago","IL, USA","America/Chicago"],["Austin","TX, USA","America/Chicago"],["Denver","CO, USA","America/Denver"],["Honolulu","HI, USA","Pacific/Honolulu"],["Toronto","ON, Canada","America/Toronto"],["Mexico City","Mexico","America/Mexico_City"],["São Paulo","Brazil","America/Sao_Paulo"],["London","UK","Europe/London"],["Paris","France","Europe/Paris"],["Berlin","Germany","Europe/Berlin"],["Dubai","United Arab Emirates","Asia/Dubai"],["Mumbai","India","Asia/Kolkata"],["Singapore","Singapore","Asia/Singapore"],["Manila","Philippines","Asia/Manila"],["Seoul","South Korea","Asia/Seoul"],["Busan","South Korea","Asia/Seoul"],["Tokyo","Japan","Asia/Tokyo"],["Sydney","NSW, Australia","Australia/Sydney"],["Auckland","New Zealand","Pacific/Auckland"]].map(function(c,i){return {id:"sample_city_"+i,name:c[0],area:c[1],zone:c[2]}});
 function samplePlaces(x){
   var id=x.searchParams.get("id"),q=(x.searchParams.get("q")||"").toLowerCase(),body;
-  if(id&&id.indexOf("sample_addr_")===0)body={place:{id:id,name:"",area:decodeURIComponent(id.slice(12))+", CA 90000, USA"}};
+  if(id&&x.searchParams.get("t")==="city")body={place:(function(c){return c?{id:c.id,name:c.name,area:c.area,zone:c.zone}:null})(CITIES.find(function(c){return c.id===id}))};
+  else if(id&&id.indexOf("sample_addr_")===0)body={place:{id:id,name:"",area:decodeURIComponent(id.slice(12))+", CA 90000, USA"}};
   else if(id){var p=SAMPLE.find(function(s){return s.id===id});body={place:p?{id:p.id,name:p.name,area:p.area,url:"https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(p.name+" "+p.area)}:null}}
   // No Google in the preview: echo what was typed as the one suggestion.
+  else if(x.searchParams.get("t")==="city")body={results:CITIES.filter(function(c){return (c.name+" "+c.area).toLowerCase().indexOf(q)>=0}).slice(0,5)};
   else if(x.searchParams.get("t")==="addr"){var t=x.searchParams.get("q")||"";body={results:[{id:"sample_addr_"+encodeURIComponent(t),name:t+" (sample, Google fills this in live)",area:""}]}}
   else body={results:SAMPLE.filter(function(s){return s.name.toLowerCase().indexOf(q)>=0||s.area.toLowerCase().indexOf(q)>=0}).slice(0,5)};
   return new Response(JSON.stringify(body),{headers:{"content-type":"application/json"}});

@@ -128,7 +128,7 @@ async function placesRoute(request, q) {
   if (!key) return json(501, { error: "Search isn't set up." });
   if (await limited(request, "places", 600)) return json(429, { error: "Too many searches. Type the name instead." });
   try {
-    if (q.get("id")) return json(200, { place: await details(q.get("id"), q.get("s"), key) });
+    if (q.get("id")) return json(200, { place: await details(q.get("id"), q.get("s"), key, fetch, q.get("t") || "") });
     return json(200, { results: await autocomplete(request, q.get("q"), q.get("s"), key, fetch, q.get("t") || "") });
   } catch (e) {
     console.error(e);

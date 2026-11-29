@@ -1,5 +1,6 @@
 /* Google place and address search for any "where" field. The key stays on the server (/api/places).
    placeSearch(input, { addr: true })  addr: street addresses only (shipping). Otherwise any place or address.
+   placeSearch(input, { city: true, onPick(text, place) })  cities only; place.zone is the city's time zone.
    Picking a suggestion fills the input with the full address. Typing by hand still works, and if the
    server has no key (501) the field is just a text box. */
 (function(){
@@ -21,7 +22,7 @@ window.placeSearch=function(input,o={}){
   async function search(q){
     const my=++seq;
     try{
-      const r=await fetch(`/api/places?${o.addr?"t=addr&":""}q=${encodeURIComponent(q)}&s=${session}`);
+      const r=await fetch(`/api/places?${o.addr?"t=addr&":o.city?"t=city&":""}q=${encodeURIComponent(q)}&s=${session}`);
       if(r.status===501){on=false;return close()}
       const j=await r.json();
       if(my!==seq||input.value.trim()!==q)return;
@@ -31,16 +32,16 @@ window.placeSearch=function(input,o={}){
   // Details ends the search session (billed as one lookup) and gives the full address.
   async function choose(s){
     close();
-    const quick=o.addr||!s.area?s.name:s.name+", "+s.area;
-    input.value=quick;
+    const quick=o.addr||o.city||!s.area?s.name:s.name+", "+s.area;
+    input.value=quick;let p=null;
     try{
-      const r=await fetch(`/api/places?id=${encodeURIComponent(s.id)}&s=${session}`);
-      const p=r.ok&&(await r.json()).place;
-      if(p&&p.area)input.value=o.addr||p.area.toLowerCase().startsWith((p.name||"").toLowerCase())?p.area:p.name+", "+p.area;
+      const r=await fetch(`/api/places?${o.city?"t=city&":""}id=${encodeURIComponent(s.id)}&s=${session}`);
+      p=r.ok&&(await r.json()).place;
+      if(p&&p.area&&!o.city)input.value=o.addr||p.area.toLowerCase().startsWith((p.name||"").toLowerCase())?p.area:p.name+", "+p.area;
     }catch(e){}
     session=newSession();
     input.dispatchEvent(new Event("change",{bubbles:true}));
-    if(o.onPick)o.onPick(input.value);
+    if(o.onPick)o.onPick(input.value,p||null);
   }
   input.addEventListener("input",()=>{
     clearTimeout(timer);const q=input.value.trim();
