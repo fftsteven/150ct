@@ -33,7 +33,7 @@ const DATE = { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", description: "
 const CREATE = { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true };
 const LINK_OUT = {
   type: "object",
-  properties: { guestLink: { type: "string" }, hostLink: { type: "string" } },
+  properties: { guestLink: { type: "string", description: "Link for the group. Anyone with it can join in." }, hostLink: { type: "string", description: "Private link for the user only. It lets them edit and manage." } },
   required: ["guestLink", "hostLink"],
 };
 
@@ -42,7 +42,7 @@ const TOOLS = [
   {
     name: "create_potluck",
     title: "Make a potluck sign-up sheet",
-    description: "Make a potluck sign-up link. Guests open it and claim the dishes they'll bring, so nothing doubles up. They can add their own dishes too. Use for a potluck, Friendsgiving, a holiday party or any \"bring a dish\" get-together where you need to know who's bringing what.",
+    description: "Make a potluck sign-up link. Guests open it and claim the dishes they'll bring, so nothing doubles up. They can add their own dishes too. Use for a potluck, Friendsgiving, a holiday party or any \"bring a dish\" get-together where you need to know who's bringing what. Not for gifts (use create_registry) or picking a date (use create_date_poll). Needs a date; dishes are optional. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -61,7 +61,7 @@ const TOOLS = [
   {
     name: "create_date_poll",
     title: "Make a group date poll",
-    description: "Make a When works poll. Guests tap the days (or hours) they're free and the best one shows at the top. The group picks; this tool doesn't choose a date. Use to find a time, schedule a get-together, or ask when everyone is free (like a Doodle or When2meet poll).",
+    description: "Make a When works poll. Guests tap the days (or hours) they're free and the best one shows at the top. The group picks; this tool doesn't choose a date. Use to find a time, schedule a get-together, or ask when everyone is free (like a Doodle or When2meet poll). Use before the date is set; once it is, use create_potluck or the other tools for the event itself. Needs at least one candidate day. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -83,7 +83,7 @@ const TOOLS = [
   {
     name: "create_gift_exchange",
     title: "Draw names for a gift exchange",
-    description: "Make a Secret Santa link. Names are drawn when it's made. Each person taps their own name to see who they're buying for. Nobody else sees the pairs, not even the organizer, and this tool doesn't return them. Use for Secret Santa, a name draw, Kris Kringle, a family gift exchange or an office gift swap.",
+    description: "Make a Secret Santa link. Names are drawn when it's made. Each person taps their own name to see who they're buying for. Nobody else sees the pairs, not even the organizer, and this tool doesn't return them. Use for Secret Santa, a name draw, Kris Kringle, a family gift exchange or an office gift swap. Use when everyone buys for one secret person. For a list of gifts for one person, use create_registry instead. Needs at least 3 names. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -116,7 +116,7 @@ const TOOLS = [
   {
     name: "create_registry",
     title: "Make a gift registry",
-    description: "Make a gift list from any store. Guests tap a gift to say they'll get it, so nothing is bought twice. Other guests see it as taken, never who took it. Use for a wishlist, baby shower, wedding, birthday or holiday gift list.",
+    description: "Make a gift list from any store. Guests tap a gift to say they'll get it, so nothing is bought twice. Other guests see it as taken, never who took it. Use for a wishlist, baby shower, wedding, birthday or holiday gift list. Use when one person or couple is receiving gifts. For everyone drawing names to buy for each other, use create_gift_exchange; for food at an event, use create_potluck. Needs a title and at least one gift. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -150,7 +150,7 @@ const TOOLS = [
   {
     name: "create_squares",
     title: "Make a football squares grid",
-    description: "Make a 10x10 football squares grid, like for a Super Bowl party. Guests open the link and tap their own squares. The host locks the grid to draw the numbers at random, then enters the score each quarter to show the winning square. This tool doesn't pick squares for anyone and 150ct never handles money. Use for an office pool, box pool or big game squares pool.",
+    description: "Make a 10x10 football squares grid, like for a Super Bowl party. Guests open the link and tap their own squares. The host locks the grid to draw the numbers at random, then enters the score each quarter to show the winning square. This tool doesn't pick squares for anyone and 150ct never handles money. Use for an office pool, box pool or big game squares pool. Only for a 10x10 squares grid, not brackets or pick'em pools. Teams can be left blank and added later. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -167,7 +167,7 @@ const TOOLS = [
   {
     name: "create_golf_scorecard",
     title: "Make a shared golf scorecard",
-    description: "Make one golf scorecard for a group round. Anyone with the link taps in scores hole by hole and everyone sees the same card and a live leaderboard to par. Optional handicaps for net scores and optional skins. This tool doesn't enter any scores, and 150ct never handles money. Use for a golf outing, a weekend round with friends, a skins game or a group scorecard.",
+    description: "Make one golf scorecard for a group round. Anyone with the link taps in scores hole by hole and everyone sees the same card and a live leaderboard to par. Optional handicaps for net scores and optional skins. This tool doesn't enter any scores, and 150ct never handles money. Use for a golf outing, a weekend round with friends, a skins game or a group scorecard. Only for golf rounds. Needs at least one player name. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -190,7 +190,7 @@ const TOOLS = [
   {
     name: "create_expense_split",
     title: "Start a shared expense tab",
-    description: "Make one shared tab for splitting costs on a trip, a dinner or a shared house. Anyone with the link adds what they paid and who it was for, and the page shows who owes who in the fewest payments. This tool only sets up the tab and the people; the group adds expenses on the link. 150ct never handles money. Use to split a bill, split trip costs, track who owes who, or settle up with roommates (like Splitwise, without an account).",
+    description: "Make one shared tab for splitting costs on a trip, a dinner or a shared house. Anyone with the link adds what they paid and who it was for, and the page shows who owes who in the fewest payments. This tool only sets up the tab and the people; the group adds expenses on the link. 150ct never handles money. Use to split a bill, split trip costs, track who owes who, or settle up with roommates (like Splitwise, without an account). Use for shared costs among a group. Not for collecting money for one gift or for paying anyone; it only tracks who owes who. Needs at least 2 names. Returns a guest link to send to the group and a private host link for the user.",
     inputSchema: {
       type: "object",
       properties: {
@@ -207,7 +207,7 @@ const TOOLS = [
   {
     name: "cups_to_grams",
     title: "Convert cups to grams",
-    description: "Convert a US cup or spoon amount of a baking ingredient to grams. Dry goods follow the King Arthur Baking chart, liquids use USDA cup weights. Use for cups to grams, tablespoons to grams, or converting a US recipe to weights.",
+    description: "Convert a US cup or spoon amount of a baking ingredient to grams. Dry goods follow the King Arthur Baking chart, liquids use USDA cup weights. Use for cups to grams, tablespoons to grams, or converting a US recipe to weights. Only for US cup, tablespoon and teaspoon amounts of the listed baking ingredients. Returns the gram amount directly; nothing is saved.",
     inputSchema: {
       type: "object",
       properties: {
