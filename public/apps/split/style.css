@@ -1,0 +1,4 @@
+/* Split: money green ground, receipt white, gold coin accent. Layout comes from /shared/app.css. */
+:root{--hero:#1f6f52;--acc:#f2c230;--slot:#1f6f52;--owe:light-dark(#b3261e,#ff8a80);--get:light-dark(#1b7a3d,#7fd69b)}
+.hero .sprite svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+@media(max-width:600px){.hero .sprite{max-width:120px}}

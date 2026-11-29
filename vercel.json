@@ -55,6 +55,14 @@
       "destination": "/api/page?app=golf&slug=:slug"
     },
     {
+      "source": "/split",
+      "destination": "/apps/split/new"
+    },
+    {
+      "source": "/split/:slug",
+      "destination": "/api/page?app=split&slug=:slug"
+    },
+    {
       "source": "/mcp",
       "destination": "/api/mcp"
     },

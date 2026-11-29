@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Split · 150ct</title>
+<meta name="description" content="Add what you paid. See who owes who. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Split">
+<meta property="og:description" content="Add what you paid, see who owes who. Free, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-split.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/split/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/split/lib.js"></script>
+<style>
+.col{max-width:640px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.tabs button{min-height:46px;border:0;background:var(--panel);color:var(--ink);font:700 14px Silkscreen,monospace}
+.tabs button+button{border-left:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--hero);color:#fff}
+.big{width:100%}
+.ef{display:grid;gap:16px;background:var(--panel);border:2px solid var(--hero);border-radius:12px;padding:16px;margin-bottom:18px}
+.ef .f{display:grid;gap:6px}
+.ef .lab{font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.ef .lab button{all:unset;cursor:pointer;color:var(--hero);font-weight:600;font-size:14px}
+.amt{font:700 28px Silkscreen,monospace;padding:8px 12px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:42px;padding:0 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 15px "Work Sans",sans-serif}
+.chips button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.each{color:var(--mute);font-size:14px;margin:0}
+.acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.acts .del{all:unset;margin-left:auto;cursor:pointer;color:var(--owe);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.sum{display:flex;justify-content:space-between;gap:12px;margin:0 0 12px;color:var(--mute);font-size:15px}
+.sum b{color:var(--ink)}
+.list{display:grid;gap:8px}
+.ex{all:unset;box-sizing:border-box;cursor:pointer;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.ex:hover{border-color:var(--hero)}
+.ex b{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ex span{grid-column:1;color:var(--mute);font-size:14px}
+.ex .m{grid-column:2;grid-row:1/3;font:700 17px Silkscreen,monospace;text-align:right}
+.ex.pay{background:var(--done)}
+.ex.pay .m{color:var(--get)}
+.bal{display:grid;background:var(--panel);border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:20px}
+.bal div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;min-height:46px;align-items:center}
+.bal div+div{border-top:2px solid var(--line)}
+.bal .m{font:700 16px Silkscreen,monospace}
+.owe{color:var(--owe)}.get{color:var(--get)}
+.tr{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
+.tr p{margin:0;font-size:17px}
+.tr .m{font:700 18px Silkscreen,monospace}
+.tr .acts a,.tr .acts button{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);font:700 13px Silkscreen,monospace;display:inline-flex;align-items:center;text-decoration:none}
+.tr .acts .paid{background:var(--hero);border-color:var(--hero);color:#fff}
+.done{background:var(--done);border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font:700 16px Silkscreen,monospace}
+.pp{display:grid;gap:8px}
+.pe{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center}
+.pe b{font-weight:600}
+.pe span{color:var(--mute);font-size:14px;grid-column:1}
+.pe button{grid-column:2;grid-row:1/3;all:unset;cursor:pointer;color:var(--hero);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
+.pe .me{font-size:12px;font:700 11px Silkscreen,monospace;color:var(--hero);margin-left:6px}
+.pf{display:grid;gap:12px;background:var(--panel);border:2px solid var(--hero);border-radius:10px;padding:14px}
+.pf .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.send2{margin-top:18px}
+@media(max-width:420px){.pf .two{grid-template-columns:1fr}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/shared/send.js"></script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<div id="admin"></div>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1 id="title">Loading…</h1>
+      <div class="det" id="det"></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Receipt and a coin"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap col" id="main" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="exp" aria-selected="true">Expenses</button>
+      <button type="button" role="tab" data-tab="owe" aria-selected="false">Settle up</button>
+      <button type="button" role="tab" data-tab="ppl" aria-selected="false">People</button>
+    </div>
+    <section id="exp"></section>
+    <section id="owe" hidden></section>
+    <section id="ppl" hidden></section>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="nudge" id="nudge" hidden><p><b>All square.</b>Splitting something else? Make your own tab in a minute.</p><a class="btn" href="/split">Make your own</a></div>
+  </div>
+  <div class="wrap" id="missing" hidden><p class="hint" id="missingText"></p><p><a href="/split">Make a tab</a></p></div>
+</main>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself 30 days after the date. 150ct never handles money.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="/split">Make your own</a></div></footer>
+
+<script>
+{
+const {receipt,esc,copyText,fmtDay,money,cents,plain,merge,gone,people,expenses,shares,balances,settle,payLinks,newId}=window.S;
+const $=id=>document.getElementById(id);
+const slug=location.pathname.split("/").filter(Boolean).pop();
+const guestUrl=location.origin+"/split/"+slug;
+$("sprite").innerHTML=receipt();
+
+let hostKey="";
+try{
+  const m=location.hash.match(/host=([a-z0-9]+)/);
+  if(m){hostKey=m[1];localStorage.setItem("150ct-host-"+slug,hostKey);history.replaceState(null,"",location.pathname)}
+  else hostKey=localStorage.getItem("150ct-host-"+slug)||"";
+}catch(e){}
+
+// One identity per browser, shared with the other apps.
+let myId="";
+try{const s=JSON.parse(localStorage.getItem("150ct-me")||"null");if(s)myId=s.id||""}catch(e){}
+if(!/^[a-z0-9]{20,40}$/.test(myId)){myId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:""}))}catch(e){}}
+// Which person on this tab is me: the default payer. Set the first time you pick who paid.
+const meKey="150ct-split-me-"+slug;
+let me="";try{me=localStorage.getItem(meKey)||""}catch(e){}
+const setMe=id=>{me=id;try{localStorage.setItem(meKey,id)}catch(e){}};
+
+// m: everyone's boxes merged. pend: this browser's changes not saved yet (null deletes).
+let ev=null,docs={},m={},dead=new Set(),pend={},isHost=false,tab="exp",form=null,pform=null,saving=false,saveT=null,mine=false;
+let ppl=[],exps=[];
+const hdr=()=>hostKey?{"x-host-key":hostKey}:{};
+const status=t=>$("status").textContent=t;
+const cur=()=>ev.cur;
+const $m=c=>money(c,cur());
+function recompute(){
+  const rows=Object.values(docs);
+  m=merge(rows);dead=gone(rows);
+  const now=Date.now();
+  for(const [k,v] of Object.entries(pend)){if(v==null){delete m[k];dead.add(k)}else{m[k]={...v,at:m[k]?.at||now};dead.delete(k)}}
+  ppl=people(ev,m,dead);exps=expenses(m);
+  // Anyone named in an expense but since removed still counts, so the math stays right.
+  const known=new Set(ppl.map(p=>p.id));
+  for(const e of exps)for(const id of [e.by,...e.for])if(!known.has(id)){known.add(id);ppl.push({id,name:"Someone",gone:true})}
+}
+const nameOf=id=>ppl.find(p=>p.id===id)?.name||"Someone";
+const live=()=>ppl.filter(p=>!p.gone);
+const forText=e=>{const l=live();return e.for.length>=l.length&&l.every(p=>e.for.includes(p.id))?"everyone":e.for.map(nameOf).join(", ")};
+
+function renderEvent(){
+  document.title=ev.title;$("title").textContent=ev.title;
+  const total=exps.filter(e=>!e.pay).reduce((a,e)=>a+e.amt,0);
+  $("det").innerHTML=[
+    ev.date&&`<div><b>When</b><span>${esc(fmtDay(ev.date))}</span></div>`,
+    `<div><b>People</b><span>${live().length}</span></div>`,
+    `<div><b>Spent</b><span>${esc($m(total))}</span></div>`,
+  ].filter(Boolean).join("");
+  $("main").hidden=false;
+}
+
+function render(){
+  recompute();renderEvent();
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
+  for(const t of ["exp","owe","ppl"])$(t).hidden=t!==tab;
+  if(tab==="exp")renderExp();else if(tab==="owe")renderOwe();else renderPpl();
+  if(isHost)renderAdmin();
+}
+
+// The add / edit form. form: { id, amt, what, by, for: Set, pay }
+function blank(){const l=live();return {id:"",amt:"",what:"",by:l.some(p=>p.id===me)?me:"",for:new Set(l.map(p=>p.id))}}
+function formHtml(){
+  const f=form,l=live(),c=cents(f.amt),n=f.for.size;
+  const each=c&&n?(n===1?`${esc(nameOf([...f.for][0]))} owes it all`:`${$m(Math.floor(c/n))} each`):"";
+  return `<form class="ef" id="ef" novalidate>
+    <div class="f"><label for="amt" class="lab">How much</label><input class="amt" id="amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(f.amt)}"></div>
+    <div class="f"><label for="what" class="lab">For what</label><input id="what" maxlength="60" placeholder="Groceries" value="${esc(f.what)}"></div>
+    <div class="f"><span class="lab">Who paid</span><div class="chips" role="group" aria-label="Who paid">${l.map(p=>`<button type="button" data-by="${p.id}" aria-pressed="${f.by===p.id}">${esc(p.name)}</button>`).join("")}</div></div>
+    <div class="f"><span class="lab">Split between <button type="button" id="allFor">${n===l.length?"Clear":"Everyone"}</button></span><div class="chips" role="group" aria-label="Split between">${l.map(p=>`<button type="button" data-for="${p.id}" aria-pressed="${f.for.has(p.id)}">${esc(p.name)}</button>`).join("")}</div><p class="each" id="each">${each}</p></div>
+    <div class="acts"><button class="btn" type="submit">${f.id?"Save":"Add it"}</button><button class="btn ghost" type="button" id="cancel">Cancel</button>${f.id?`<button class="del" type="button" id="delE">Delete</button>`:""}</div>
+  </form>`;
+}
+function readForm(){if(!form||!$("amt"))return;form.amt=$("amt").value;form.what=$("what").value}
+
+function renderExp(){
+  if(form){readForm()}
+  let h="";
+  if(form)h+=formHtml();
+  else h+=`<button class="btn big" type="button" id="addE">Add an expense</button><div style="height:18px"></div>`;
+  const real=exps.filter(e=>!e.pay);
+  if(exps.length){
+    const {spent}=balances(ppl,exps,cur());
+    const mine=me&&spent[me]!=null?`<span>Your share <b>${esc($m(spent[me]))}</b></span>`:"";
+    h+=`<p class="sum"><span>${real.length} expense${real.length===1?"":"s"}</span>${mine}</p><div class="list">`+exps.map(e=>e.pay
+      ?`<button class="ex pay" type="button" data-e="${e.id}"><b>${esc(nameOf(e.by))} paid ${esc(nameOf(e.for[0]))}</b><span>Payment${e.what?" · "+esc(e.what):""}</span><span class="m">${esc($m(e.amt))}</span></button>`
+      :`<button class="ex" type="button" data-e="${e.id}"><b>${esc(e.what)}</b><span>${esc(nameOf(e.by))} paid · for ${esc(forText(e))}</span><span class="m">${esc($m(e.amt))}</span></button>`).join("")+`</div>`;
+  }else if(!form)h+=`<p class="hint">Nothing yet. Add what you paid and who it was for.</p>`;
+  const had=document.activeElement?.id;
+  $("exp").innerHTML=h;
+  if(form&&had&&$(had))$(had).focus();
+}
+
+function renderOwe(){
+  const {bal}=balances(ppl,exps,cur());
+  const tr=settle(bal);
+  let h=`<div class="bal">`+ppl.filter(p=>!p.gone||bal[p.id]).map(p=>{const v=bal[p.id]||0;return `<div><span>${esc(p.name)}${p.id===me?" (you)":""}</span><span class="m ${v>0?"get":v<0?"owe":""}">${v>0?"gets "+esc($m(v)):v<0?"owes "+esc($m(-v)):"even"}</span></div>`}).join("")+`</div>`;
+  if(!exps.length)h+=`<p class="hint">Add some expenses first.</p>`;
+  else if(!tr.length)h+=`<div class="done">All square</div>`;
+  else{
+    h+=`<h2 style="font-size:20px;margin:0 0 10px">${tr.length===1?"1 payment":tr.length+" payments"} settles it</h2><div class="list">`+tr.map((t,i)=>{
+      const to=ppl.find(p=>p.id===t.to)||{},links=payLinks(to,t.amt,cur(),ev.title);
+      return `<div class="tr"><p><b>${esc(nameOf(t.from))}</b> pays <b>${esc(nameOf(t.to))}</b> <span class="m">${esc($m(t.amt))}</span></p><div class="acts">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}<button class="paid" type="button" data-paid="${i}">Mark paid</button></div></div>`;
+    }).join("")+`</div>`;
+    if(cur()==="USD"&&!ppl.some(p=>p.venmo||p.cash))h+=`<p class="hint" style="margin-top:10px">Add a Venmo or Cash App name on the People tab to get a pay button with the amount filled in.</p>`;
+  }
+  h+=`<button class="btn ghost send2" id="sendRes" type="button">Send who owes who</button>`;
+  $("owe").innerHTML=h;
+  $("owe").dataset.tr=JSON.stringify(tr);
+}
+
+function renderPpl(){
+  const used=new Set(exps.flatMap(e=>[e.by,...e.for]));
+  const pf=p=>`<form class="pf" id="pf" novalidate><div class="f" style="display:grid;gap:6px"><label for="pn">Name</label><input id="pn" maxlength="24" value="${esc(p.name||"")}"></div>
+    ${cur()==="USD"?`<div class="two"><div style="display:grid;gap:6px"><label for="pv">Venmo</label><input id="pv" maxlength="32" placeholder="@name" autocapitalize="off" value="${esc(p.venmo||"")}"></div><div style="display:grid;gap:6px"><label for="pc">Cash App</label><input id="pc" maxlength="32" placeholder="$name" autocapitalize="off" value="${esc(p.cash||"")}"></div></div><p class="hint">Optional. People who owe you get a button that opens the app with the amount filled in.</p>`:""}
+    <div class="acts"><button class="btn" type="submit">${p.id?"Save":"Add"}</button><button class="btn ghost" type="button" id="pcancel">Cancel</button>${p.id&&p.id!==me?`<button class="btn ghost" type="button" id="pme">This is me</button>`:""}${p.id&&!used.has(p.id)?`<button class="del" type="button" id="pdel">Remove</button>`:""}</div></form>`;
+  let h=`<div class="pp">`+live().map(p=>pform&&pform.id===p.id?pf(p):`<div class="pe"><b>${esc(p.name)}${p.id===me?`<span class="me">YOU</span>`:""}</b><span>${[p.venmo&&"Venmo @"+esc(p.venmo),p.cash&&"Cash App $"+esc(p.cash)].filter(Boolean).join(" · ")||(cur()==="USD"?"No pay links":"")}</span><button type="button" data-pe="${p.id}">Edit</button></div>`).join("")+`</div>`;
+  h+=pform&&!pform.id?`<div style="height:10px"></div>`+pf(pform):`<button class="add" type="button" id="addPerson" style="margin-top:14px">Add a person</button>`;
+  $("ppl").innerHTML=h;
+  if(pform&&$("pn")&&!pform.id)$("pn").focus();
+}
+
+function renderAdmin(){
+  if($("admin").dataset.on)return;
+  $("admin").dataset.on="1";
+  $("admin").innerHTML=hostPanel({url:guestUrl,hostUrl:guestUrl+"#host="+hostKey,edit:{href:"/split?edit="+slug,label:"Edit name and people"}});
+}
+
+function resultsText(){
+  const tr=settle(balances(ppl,exps,cur()).bal);
+  const total=exps.filter(e=>!e.pay).reduce((a,e)=>a+e.amt,0);
+  return `${ev.title} · ${$m(total)} spent\n\n${tr.map(t=>`${nameOf(t.from)} pays ${nameOf(t.to)} ${$m(t.amt)}`).join("\n")||"All square"}\n\n${guestUrl}`;
+}
+
+async function load(){
+  try{
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}&me=${myId}`,{headers:hdr(),cache:"no-store"});
+    const j=await r.json();
+    if(!r.ok){$("title").textContent="Not found";$("missingText").textContent=j.error||"This tab doesn't exist.";$("missing").hidden=false;return}
+    const first=!ev;
+    ev=j.link.data;docs=j.responses||{};
+    if(first){isHost=j.isHost;if(!isHost&&hostKey){hostKey="";try{localStorage.removeItem("150ct-host-"+slug)}catch(e){}}}
+    // Don't redraw under a half-typed form; the save will bring fresh data.
+    if(first||(!form&&!pform&&!Object.keys(pend).length))render();else{recompute();renderEvent()}
+  }catch(e){if(!ev)$("title").textContent="Couldn't load this"}
+}
+
+async function save(){
+  if(saving)return;
+  const s=pend;if(!Object.keys(s).length)return;
+  saving=true;status("Saving…");
+  try{
+    const r=await fetch(`/api/responses?slug=${encodeURIComponent(slug)}`,{method:"POST",headers:{"content-type":"application/json",...hdr()},body:JSON.stringify({id:myId,s})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error);
+    for(const k of Object.keys(s))if(pend[k]===s[k])delete pend[k];
+    if(j.responses)docs=j.responses;
+    status("Saved.");
+  }catch(e){status(e.message||"Couldn't save that. Trying again…");clearTimeout(saveT);saveT=setTimeout(save,3000)}
+  saving=false;
+  if(!form&&!pform)render();else{recompute();renderEvent()}
+  if(!isHost&&mine&&exps.length&&!settle(balances(ppl,exps,cur()).bal).length)$("nudge").hidden=false;
+  if(Object.keys(pend).length){clearTimeout(saveT);saveT=setTimeout(save,600)}
+}
+const put=(k,v)=>{pend[k]=v;mine=true;clearTimeout(saveT);saveT=setTimeout(save,300)};
+
+$("main").addEventListener("click",e=>{
+  const t=e.target.closest("button");if(!t||!ev)return;
+  if(t.dataset.tab){readForm();tab=t.dataset.tab;render();return}
+  // Expenses
+  if(t.id==="addE"){form=blank();render();$("amt").focus();return}
+  if(t.dataset.e){const x=exps.find(z=>z.id===t.dataset.e);if(!x)return;form={id:x.id,amt:plain(x.amt,cur()),what:x.what||"",by:x.by,for:new Set(x.for),pay:!!x.pay};render();window.scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});return}
+  if(t.dataset.by){readForm();form.by=t.dataset.by;if(!form.id&&!me)setMe(form.by);render();return}
+  if(t.dataset.for){readForm();const id=t.dataset.for;form.for.has(id)?form.for.delete(id):form.for.add(id);render();return}
+  if(t.id==="allFor"){readForm();form.for=form.for.size===live().length?new Set():new Set(live().map(p=>p.id));render();return}
+  if(t.id==="cancel"){form=null;render();return}
+  if(t.id==="delE"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent="Tap again to delete";return}put("e:"+form.id,null);form=null;render();return}
+  // Settle up
+  if(t.dataset.paid!=null){
+    const tr=JSON.parse($("owe").dataset.tr||"[]")[Number(t.dataset.paid)];if(!tr)return;
+    put("e:"+newId(),{what:"",amt:tr.amt,by:tr.from,for:[tr.to],pay:true});render();return;
+  }
+  if(t.id==="sendRes"){send150({title:ev.title,text:resultsText()},t);return}
+  // People
+  if(t.id==="addPerson"){pform={};render();return}
+  if(t.dataset.pe){pform={...ppl.find(p=>p.id===t.dataset.pe)};render();return}
+  if(t.id==="pcancel"){pform=null;render();return}
+  if(t.id==="pme"){setMe(pform.id);pform=null;render();return}
+  if(t.id==="pdel"){put("p:"+pform.id,null);if(me===pform.id)setMe("");pform=null;render();return}
+});
+
+$("main").addEventListener("input",e=>{
+  if(e.target.id!=="amt"||!form)return;
+  form.amt=e.target.value;const c=cents(form.amt),n=form.for.size;
+  $("each").textContent=c&&n?(n===1?nameOf([...form.for][0])+" owes it all":$m(Math.floor(c/n))+" each"):"";
+});
+
+$("main").addEventListener("submit",e=>{
+  e.preventDefault();
+  if(e.target.id==="ef"){
+    readForm();
+    const c=cents(form.amt);
+    if(!c){status("Add an amount.");$("amt").focus();return}
+    if(!form.by){status("Pick who paid.");return}
+    if(!form.for.size){status("Pick who it's for.");return}
+    const x=form.pay?{what:form.what.trim(),amt:c,by:form.by,for:[...form.for].slice(0,1),pay:true}:{what:form.what.trim()||"Something",amt:c,by:form.by,for:[...form.for]};
+    put("e:"+(form.id||newId()),x);form=null;status("");render();return;
+  }
+  if(e.target.id==="pf"){
+    const name=$("pn").value.trim();if(!name){$("pn").focus();return}
+    const id=pform.id||newId();
+    put("p:"+id,{name,venmo:$("pv")?$("pv").value.trim().replace(/^[@$]/,""):(pform.venmo||""),cash:$("pc")?$("pc").value.trim().replace(/^[@$]/,""):(pform.cash||"")});
+    pform=null;render();
+  }
+});
+
+const hostClick=async e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){const ok=await copyText(c.dataset.copy);c.textContent=ok?"Copied":"Couldn't copy";if(!ok){const code=c.parentElement.querySelector("code");if(code)getSelection().selectAllChildren(code)}setTimeout(()=>c.textContent=c.dataset.label||"Copy",1800);return}
+  if(e.target.id==="share"){await send150({title:ev.title,text:ev.title+": add what you paid here.",url:guestUrl},e.target);return}
+  if(e.target.id==="delEv"){
+    const b=e.target;
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete for everyone";return}
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}`,{method:"DELETE",headers:hdr()});
+    if(r.ok){try{localStorage.removeItem("150ct-host-"+slug)}catch(err){}location.href="/split"}else b.textContent="Couldn't delete";
+  }
+};
+$("admin").addEventListener("click",hostClick);
+
+load();
+setInterval(()=>{if(!document.hidden&&ev&&!saving&&!Object.keys(pend).length)load()},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ev)load()});
+}
+</script>
+</body>
+</html>
