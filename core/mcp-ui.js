@@ -12,9 +12,10 @@ export const UI_MIME = "text/html;profile=mcp-app";
 const PC = {
   s: "#8b3a1e", d: "#4a2210", w: "#f4ead8", b: "#8a5a2b", g: "#6aa84f", G: "#2f6b2f", y: "#f2c230", k: "#3a3633",
   r: "#c62828", o: "#e8862e", l: "#a9c7d8", n: "#2b59c3", p: "#f48fb1",
-  F: "#8b3f1c", W: "#fffdf8", e: "#d9cbb3", T: "#c8742f", U: "#e6a157", V: "#8f4a1c",
+  F: "#8b3f1c", W: "#fffdf8", P: "#5a3fb0", Q: "#7b5cd6", e: "#d9cbb3", T: "#c8742f", U: "#e6a157", V: "#8f4a1c",
 };
 const ART = {
+  card: ["................", "....kkkkkkkk....", "...kQQQQQQQQk...", "...kQPPPPPPQk...", "...kQPWWWWPQk...", "...kQPPPPWPQk...", "...kQPPPWWPQk...", "...kQPPPWPPQk...", "...kQPPPPPPQk...", "...kQPPPWPPQk...", "...kQPPPPPPQk...", "...kQQQQQQQQk...", "....kkkkkkkk....", "................", "................", "................"],
   gift: ["................", ".....r...r......", "......r.r.......", ".......r........", "..pppppppppppp..", "..pppppprppppp..", "..pppppprppppp..", "...ppppprpppp...", "...ppppprpppp...", "...ppppprpppp...", "...ppppprpppp...", "...ppppprpppp...", "...ppppprpppp...", "...ppppprpppp...", "................", "................"],
   roast: ["................", "................", "................", "................", "..W..........W..", ".WW..UUUUUU..WW.", "..TTUUUUUUUUTT..", "...TTTUUUUTTTT..", "..UTTTTTTTTTTTV.", "..TTTTTTTTTTTTV.", "..TTTTTTTTTTTVV.", "...VTTTTTTTTVV..", "..eWVVVVVVVVVWe.", ".eWWWWWWWWWWWWWe", "..eeWWWWWWWWee..", "....eeeeeeee...."],
   cal: ["................", "..k..k..........", ".rrrrrr.........", ".rrrrrr..k..k...", ".wwwwww.nnnnnn..", ".wkwkww.nnnnnn..", ".wwwwwy.wwwwww..", ".wkwwkw.wkwkww..", ".wwwwww.ywwwww..", ".wkwkww.wkwwkw..", ".wwwwww.wwwwww..", "........wkwkww..", "........wwwwww..", "................", "................", "................"],
@@ -74,6 +75,12 @@ const VIEWS = {
     mode: "link", kind: "Split", art: "receipt", hero: "#1f6f52", bg: "#d8eedc", fallbackTitle: "Shared tab",
     note: "Everyone adds what they paid. The tab shows who owes who in the fewest payments.",
     summary: `a=>[n(a.people,"person","people"),a.currency&&a.currency!=="USD"?a.currency:"",day(a.date)]`,
+  },
+  create_party_game: {
+    uri: "ui://150ct/party-game.html", name: "Imposter card", description: LINK_DESC("Imposter or Mafia game room"),
+    mode: "link", kind: "Imposter", art: "card", hero: "#5a3fb0", bg: "#e3dcf7", fallbackTitle: "Game night",
+    note: "Everyone opens the link on their own phone and types their name. Deal each round from your host link.",
+    summary: `a=>[a.game==="mafia"?"Mafia":"Imposter",a.game==="mafia"?(a.mafia?a.mafia+" mafia":""):(a.imposters>1?a.imposters+" imposters":""),Array.isArray(a.ownWords)&&a.ownWords.length?n(a.ownWords,"word","words")+" of your own":""]`,
   },
   compare_time_zones: {
     uri: "ui://150ct/time-zones.html", name: "Time zones card", description: "Shows each person's local time (or the hours that work for everyone) with a Send to the group button.",

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Imposter · 150ct</title>
+<meta name="description" content="Join the game on your phone. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Imposter">
+<meta property="og:description" content="Join the game on your phone. Type your name and you're in. Free, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-imposter.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/imposter/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/imposter/lib.js"></script>
+<style>
+.col{max-width:560px;display:grid;gap:18px}
+#game{display:grid;gap:14px}
+@media(max-width:600px){.hero .sprite{display:none}.hero .det{margin-top:12px;gap:4px}}
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.card{position:relative;width:100%;min-height:220px;border:0;border-radius:16px;padding:22px;display:grid;place-items:center;align-content:center;gap:8px;text-align:center;cursor:pointer;
+  background:var(--hero);color:#fff;box-shadow:0 6px 0 color-mix(in srgb,var(--hero) 60%,#000);font:inherit;
+  background-image:radial-gradient(circle at 25% 30%,rgba(255,255,255,.14) 0 2px,transparent 3px);background-size:28px 28px}
+.card:active{transform:translateY(2px);box-shadow:0 4px 0 color-mix(in srgb,var(--hero) 60%,#000)}
+.card small{font:700 13px Silkscreen,monospace;opacity:.85;letter-spacing:.04em}
+.card b{font:700 clamp(30px,9vw,46px)/1.1 Silkscreen,monospace;overflow-wrap:anywhere}
+.card span{font-size:15px;opacity:.9}
+.card.up{background:var(--panel);color:var(--ink);border:3px solid var(--hero);background-image:none}
+.card.up.bad{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--panel))}
+.card .q{font:700 64px/1 Silkscreen,monospace;opacity:.9}
+.round{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.round h2{margin:0;font-size:22px;white-space:nowrap}
+.round span{color:var(--mute);font-size:14px;text-align:right}
+.box{background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:10px}
+.box p{margin:0}
+.box h3{font-size:16px}
+.big{font:700 22px/1.2 Silkscreen,monospace}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.picks button{min-height:52px;padding:6px 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:600 16px "Work Sans",sans-serif;overflow:hidden;text-overflow:ellipsis}
+.picks button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.picks button.arm{background:var(--acc);border-color:var(--acc);color:#21160f}
+.picks button:disabled{opacity:.4}
+.picks button[aria-pressed=true]:disabled{opacity:1}
+.ppl{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0;padding:0}
+.ppl li{display:inline-flex;align-items:center;gap:4px;min-height:38px;padding:0 6px 0 14px;border:2px solid var(--line);border-radius:999px;background:var(--panel);font-weight:500}
+.ppl li.me{border-color:var(--hero)}
+.ppl li.gone{opacity:.5;text-decoration:line-through}
+.ppl li:not(:has(button)){padding-right:14px}
+.ppl button{width:30px;height:30px;border:0;background:transparent;color:var(--mute);font-size:18px;border-radius:50%}
+.ppl li.role{padding-right:14px}
+.ppl li.role i{font-style:normal;font:700 11px Silkscreen,monospace;color:var(--mute);margin-left:4px}
+.ppl li.role.m{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 22%,var(--panel))}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.row2 .btn{flex:1 1 160px}
+.link{all:unset;cursor:pointer;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;justify-self:start;min-height:32px}
+.win{text-align:center}
+.win .big{font-size:30px}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/shared/send.js"></script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<div id="admin"></div>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1 id="title">Loading…</h1>
+      <div class="det" id="det"></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="A face down card"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap col" id="main" hidden>
+    <div id="game"></div>
+    <section class="box" id="room"></section>
+    <p class="status" id="status" aria-live="polite"></p>
+    <div class="nudge" id="nudge" hidden><p><b>Good game.</b>Hosting next time? Make a room in a minute.</p><a class="btn" href="/imposter">Make your own</a></div>
+  </div>
+  <div class="wrap" id="missing" hidden><p class="hint" id="missingText"></p><p><a href="/imposter">Make a room</a></p></div>
+</main>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself after 30 days.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="/imposter">Make your own</a></div></footer>
+
+<script>
+{
+const {card,esc,copyText}=window.I;
+const $=id=>document.getElementById(id);
+const slug=location.pathname.split("/").filter(Boolean).pop();
+const guestUrl=location.origin+"/imposter/"+slug;
+$("sprite").innerHTML=card();
+
+let hostKey="";
+try{
+  const m=location.hash.match(/host=([a-z0-9]+)/);
+  if(m){hostKey=m[1];localStorage.setItem("150ct-host-"+slug,hostKey);history.replaceState(null,"",location.pathname)}
+  else hostKey=localStorage.getItem("150ct-host-"+slug)||"";
+}catch(e){}
+
+// One identity per browser, shared with the other apps.
+let myId="",myName="";
+try{const s=JSON.parse(localStorage.getItem("150ct-me")||"null");if(s){myId=s.id||"";myName=s.name||""}}catch(e){}
+if(!/^[a-z0-9]{20,40}$/.test(myId))myId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);
+try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:myName}))}catch(e){}
+
+let ev=null,people=[],isHost=false,busy=false,flipped=0,armed="",sawEnd=false;
+const hdr=()=>hostKey?{"x-host-key":hostKey}:{};
+const status=t=>$("status").textContent=t;
+const nameOf=k=>people.find(p=>p.k===k)?.n||"Someone who left";
+const me=()=>people.find(p=>p.mine);
+const list=ks=>{const n=ks.map(nameOf);return n.length<2?n.join(""):n.slice(0,-1).join(", ")+" and "+n.at(-1)};
+const ROLE={imp:"Imposter",crew:"Crew",mafia:"Mafia",doctor:"Doctor",detective:"Detective",town:"Town"};
+
+function renderHead(){
+  document.title=ev.title;$("title").textContent=ev.title;
+  const d=ev.deal;
+  $("det").innerHTML=[
+    `<div><b>Game</b><span>${ev.mode==="mafia"?"Mafia":"Imposter"}</span></div>`,
+    `<div><b>Players</b><span>${people.length}</span></div>`,
+    d&&`<div><b>Round</b><span>${d.n}</span></div>`,
+  ].filter(Boolean).join("");
+  $("main").hidden=false;
+}
+
+function render(){
+  renderHead();
+  const d=ev.deal,mine=me();
+  let g="";
+  if(!mine)g=joinHtml();
+  else if(!d)g=lobbyHtml();
+  else if(!d.you)g=`<div class="box"><p class="big">A round is going.</p><p class="hint">You'll be dealt in next round.</p></div>`+(isHost?hostDealHtml(true):"");
+  else g=d.mode==="imposter"?impHtml(d):mafHtml(d);
+  $("game").innerHTML=g;
+  $("room").innerHTML=roomHtml();
+  if(isHost)renderAdmin();
+}
+
+function joinHtml(){
+  return `<form class="box" id="joinF"><h3>Join the game</h3><div class="join"><input id="jn" maxlength="24" placeholder="Your name" value="${esc(myName)}" aria-label="Your name" autocomplete="given-name"><button class="btn" type="submit">Join</button></div></form>`;
+}
+function need(){return ev.mode==="mafia"?4:3}
+function hostDealHtml(again){
+  const n=people.length,ok=n>=need();
+  return `<div class="row2"><button class="btn" id="deal" type="button" ${ok?"":"disabled"}>${again?"Deal again":"Deal the cards"}</button></div>`+(ok?"":`<p class="hint">${ev.mode==="mafia"?"Mafia":"Imposter"} needs at least ${need()} players. ${n} here so far.</p>`);
+}
+function lobbyHtml(){
+  const how=ev.mode==="mafia"
+    ?"Each phone gets a role. At night everyone picks on their phone, so nobody can tell who's who. In the morning you'll see who was taken, then vote out loud."
+    :"Everyone gets the same secret word except the imposter. Go around and each give one clue, then vote out loud on who's faking it.";
+  return `<div class="box"><p class="big">${isHost?"Ready when everyone's in.":"Waiting for the host to deal."}</p><p class="hint">${how}</p>${isHost?hostDealHtml(false):""}</div>`;
+}
+
+// Tap to flip, so a neighbor can't glance at it. Flips back each new round.
+function cardHtml(front,back,bad){
+  const up=flipped===ev.deal.n;
+  return `<button class="card${up?" up":""}${up&&bad?" bad":""}" id="flip" type="button" aria-label="${up?"Hide your card":"Show your card"}">${up?back+`<span style="opacity:.6;font-size:13px">Tap to hide</span>`:`<span class="q">?</span><small>${front}</small>`}</button>`;
+}
+
+function impHtml(d){
+  const y=d.you,imp=y.role==="imp";
+  const back=imp
+    ?`<small>You're the</small><b>Imposter</b><span>${y.cat?"The topic is "+esc(y.cat)+". Blend in.":"No hints. Blend in."}</span>`
+    :`<small>${y.cat?esc(y.cat):"The word is"}</small><b>${esc(y.word)}</b><span>Someone here doesn't know it.</span>`;
+  let h=`<div class="round"><h2>Round ${d.n}</h2><span>${d.players.length} playing</span></div>`+cardHtml("Tap to see your word",back,imp);
+  if(!d.reveal){
+    h+=`<div class="box"><p><b>${esc(nameOf(d.first))}</b> goes first.</p><p class="hint">Go around and each say one word or a short clue. Then vote out loud on who you think it is.</p>`
+      +(isHost?`<div class="row2"><button class="btn" id="reveal" type="button">Show who it was</button></div>`:"")+`</div>`;
+  }else{
+    const many=d.imps.length>1;
+    h=`<div class="round"><h2>Round ${d.n}</h2><span>${d.players.length} playing</span></div><div class="box win"><small class="hint">The imposter${many?"s were":" was"}</small><p class="big">${esc(list(d.imps))}</p><p class="hint">The word was <b>${esc(d.word)}</b>${d.cat?" ("+esc(d.cat)+")":""}.</p><p class="mk">150ct.com</p></div>`
+      +(isHost?hostDealHtml(true):`<p class="hint">Waiting for the host to deal again.</p>`);
+  }
+  return h;
+}
+
+function mafHtml(d){
+  const y=d.you,r=y.role,alive=new Set(d.alive),imIn=alive.has(y.k);
+  let back;
+  if(r==="mafia")back=`<small>You're</small><b>Mafia</b><span>${y.team.length>1?"The other mafia: "+esc(list(y.team.filter(k=>k!==y.k)))+".":"You're the only one."} Don't get caught.</span>`;
+  else if(r==="doctor")back=`<small>You're the</small><b>Doctor</b><span>Each night, pick someone to save. It can be you.</span>`;
+  else if(r==="detective")back=`<small>You're the</small><b>Detective</b><span>Each night, check one person.${y.checks?.length?"<br>"+y.checks.map(c=>`${esc(nameOf(c.k))}: ${c.mafia?"mafia":"not mafia"}`).join("<br>"):""}</span>`;
+  else back=`<small>You're in the</small><b>Town</b><span>Find the mafia before they find you.</span>`;
+  const cnt=d.counts,setup=`${cnt.mafia} mafia${cnt.doctor?", a doctor":""}${cnt.detective?", a detective":""}`;
+  let h=`<div class="round"><h2>${d.phase==="over"?"Game over":d.phase==="day"?"Morning "+d.night:"Night "+d.night}</h2><span>${setup}</span></div>`+cardHtml("Tap to see your role",back,r==="mafia");
+
+  const last=d.nights.at(-1);
+  const morning=n=>n?(n.taken?`<b>${esc(nameOf(n.taken))}</b> was taken in the night.`:"Nobody was taken last night."):"";
+  if(d.phase==="over"){
+    h+=`<div class="box win"><p class="big">${d.winner==="town"?"Town wins":"Mafia wins"}</p>${last&&last.N===d.night&&d.out.length<d.night?`<p class="hint">${morning(last)}</p>`:""}<ul class="ppl" style="justify-content:center">${d.players.map(k=>`<li class="role${d.roles[k]==="mafia"?" m":""}${alive.has(k)?"":" gone"}">${esc(nameOf(k))}<i>${ROLE[d.roles[k]]}</i></li>`).join("")}</ul><p class="mk">150ct.com</p></div>`
+      +(isHost?hostDealHtml(true):`<p class="hint">Waiting for the host to deal again.</p>`);
+    return h;
+  }
+  if(d.phase==="night"){
+    h+=d.night>1&&d.out[d.night-2]!==undefined?`<p class="hint">${d.out[d.night-2]?esc(nameOf(d.out[d.night-2]))+" was voted out.":"Nobody was voted out."}</p>`:"";
+    if(!imIn){h+=`<div class="box"><p class="big">You're out.</p><p class="hint">Stay quiet and enjoy the show. Waiting on ${d.waiting||"the mafia"}.</p></div>`}
+    else{
+      const prompt={mafia:"Who do the mafia take tonight?",doctor:"Who do you save tonight?",detective:"Who do you check tonight?",town:"Who do you suspect?"}[r];
+      const can=k=>alive.has(k)&&(r==="mafia"?!y.team.includes(k):r==="doctor"?true:k!==y.k);
+      const locked=y.pick&&r!=="mafia";
+      h+=`<div class="box"><h3>${prompt}</h3><p class="hint">${d.night===1?"Heads down. Everyone picks on their phone, so nobody can tell who's who.":"Heads down. Everyone picks."}</p>`
+        +`<div class="picks">${d.players.filter(k=>alive.has(k)).map(k=>`<button type="button" data-pick="${k}" aria-pressed="${y.pick===k}" ${can(k)&&!locked?"":"disabled"}>${esc(nameOf(k))}${k===y.k?" (you)":""}</button>`).join("")}</div>`;
+      if(r==="mafia"&&y.team.length>1)h+=`<p class="hint">${y.team.filter(k=>k!==y.k).map(k=>`${esc(nameOf(k))}: ${y.picks[k]?esc(nameOf(y.picks[k])):"not yet"}`).join(" · ")}. Agree on one name.</p>`;
+      if(r==="detective"&&y.pick){const c=y.checks.find(c=>c.N===d.night);if(c)h+=`<p class="big">${esc(nameOf(c.k))} is ${c.mafia?"mafia":"not mafia"}.</p>`}
+      if(y.pick)h+=`<p class="hint">Picked. ${d.waiting?`Waiting on ${d.waiting} more.`:"Waiting on the others."}</p>`;
+      h+=`</div>`;
+    }
+  }else{
+    h+=`<div class="box"><p class="big" style="font-size:19px">${morning(last)}</p><p class="hint">Talk it out, then vote out loud. ${isHost?"Tap who the group voted out.":"The host taps who's voted out."}</p>`;
+    if(isHost)h+=`<div class="picks">${d.players.filter(k=>alive.has(k)).map(k=>`<button type="button" data-vote="${k}" class="${armed===k?"arm":""}">${armed===k?"Tap again: "+esc(nameOf(k)):esc(nameOf(k))}</button>`).join("")}<button type="button" data-vote="none" class="${armed==="none"?"arm":""}">${armed==="none"?"Tap again":"No one"}</button></div>`;
+    h+=`</div>`;
+  }
+  const gone=d.players.filter(k=>!alive.has(k));
+  if(gone.length)h+=`<p class="hint">Out: ${esc(list(gone))}</p>`;
+  if(isHost)h+=`<button class="link" id="endShow" type="button">${armed==="end"?"Tap again to end the game":"End and show everyone's role"}</button>`;
+  return h;
+}
+
+function roomHtml(){
+  const d=ev.deal,mine=me();
+  return `<h3>In the room (${people.length})</h3><ul class="ppl">${people.map(p=>`<li class="${p.mine?"me":""}">${esc(p.n)}${p.mine?" (you)":""}${isHost&&!p.mine?`<button type="button" data-rm="${p.k}" aria-label="Remove ${esc(p.n)}"${armed==="rm:"+p.k?' style="width:auto;padding:0 8px;font-size:13px;color:var(--ink)"':""}>${armed==="rm:"+p.k?"Remove?":"×"}</button>`:""}</li>`).join("")||`<li>Nobody yet</li>`}</ul>`
+    +(people.length<need()?`<p class="hint">Send the link to the group so everyone can join on their own phone.</p>`:"")
+    +(isHost&&d?`<button class="link" id="lobby" type="button">Back to the room</button>`:"")
+    +(mine&&!isHost?`<button class="link" id="leave" type="button">${armed==="leave"?"Tap again to leave":"Leave"}</button>`:"");
+}
+
+function renderAdmin(){
+  if($("admin").dataset.on)return;
+  $("admin").dataset.on="1";
+  $("admin").innerHTML=hostPanel({url:guestUrl,hostUrl:guestUrl+"#host="+hostKey,edit:{href:"/imposter?edit="+slug,label:"Game settings"}});
+}
+
+async function load(){
+  try{
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}&me=${myId}`,{headers:hdr(),cache:"no-store"});
+    const j=await r.json();
+    if(!r.ok){$("title").textContent="Not found";$("missingText").textContent=j.error||"This room doesn't exist.";$("missing").hidden=false;$("main").hidden=true;return}
+    const first=!ev;
+    ev=j.link.data;
+    people=Object.entries(j.responses||{}).map(([id,x])=>({...x,mine:id===myId})).sort((a,b)=>(a.at||0)-(b.at||0));
+    if(first){
+      isHost=j.isHost;
+      if(!isHost&&hostKey){hostKey="";try{localStorage.removeItem("150ct-host-"+slug)}catch(e){}}
+      // The host typed their name on the make page: put them straight in.
+      let auto=false;try{auto=localStorage.getItem("150ct-imp-join-"+slug)==="1";localStorage.removeItem("150ct-imp-join-"+slug)}catch(e){}
+      if(auto&&!me()&&myName){await post({name:myName});return}
+    }
+    const d=ev.deal;
+    if(d&&(d.reveal||d.phase==="over")&&!isHost&&!sawEnd){sawEnd=true;$("nudge").hidden=false}
+    // Don't redraw while someone is typing their name.
+    if(document.activeElement?.id==="jn"&&!first)return renderHead();
+    render();
+  }catch(e){if(!ev)$("title").textContent="Couldn't load this"}
+}
+
+async function post(body){
+  if(busy)return;busy=true;status("");
+  try{
+    const r=await fetch(`/api/responses?slug=${encodeURIComponent(slug)}`,{method:"POST",headers:{"content-type":"application/json",...hdr()},body:JSON.stringify({id:myId,...body})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||"Couldn't save that.");
+  }catch(e){status(e.message)}
+  busy=false;await load();
+}
+async function act(data){
+  if(busy)return;busy=true;status("");
+  try{
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}`,{method:"PUT",headers:{"content-type":"application/json",...hdr()},body:JSON.stringify({data})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||"Couldn't do that.");
+  }catch(e){status(e.message)}
+  busy=false;armed="";await load();
+}
+
+$("main").addEventListener("submit",async e=>{
+  if(e.target.id!=="joinF")return;
+  e.preventDefault();
+  const n=$("jn").value.trim();if(!n){$("jn").focus();return}
+  myName=n;try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:n}))}catch(err){}
+  await post({name:n});
+});
+$("main").addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t||!ev)return;
+  if(t.id==="flip"){flipped=flipped===ev.deal.n?0:ev.deal.n;render();return}
+  if(t.id==="deal"){flipped=0;await act({action:"deal",players:people.map(p=>p.k)});return}
+  if(t.id==="reveal"||t.id==="endShow"){
+    if(t.id==="endShow"&&armed!=="end"){armed="end";render();return}
+    await act({action:"reveal"});return;
+  }
+  if(t.id==="lobby"){await act({action:"end"});return}
+  if(t.dataset.pick){await post({pick:t.dataset.pick,night:ev.deal.night});return}
+  if(t.dataset.vote){
+    const v=t.dataset.vote;
+    if(armed!==v){armed=v;render();return}
+    await act({action:"vote",k:v==="none"?null:v,night:ev.deal.night});return;
+  }
+  if(t.dataset.rm){
+    if(armed!=="rm:"+t.dataset.rm){armed="rm:"+t.dataset.rm;render();return}
+    armed="";await fetch(`/api/responses?slug=${encodeURIComponent(slug)}&k=${encodeURIComponent(t.dataset.rm)}`,{method:"DELETE",headers:hdr()});await load();return;
+  }
+  if(t.id==="leave"){
+    if(armed!=="leave"){armed="leave";render();return}
+    armed="";await post({leave:true});return;
+  }
+});
+
+$("admin").addEventListener("click",async e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){const ok=await copyText(c.dataset.copy);c.textContent=ok?"Copied":"Couldn't copy";if(!ok){const code=c.parentElement.querySelector("code");if(code)getSelection().selectAllChildren(code)}setTimeout(()=>c.textContent=c.dataset.label||"Copy",1800);return}
+  if(e.target.id==="share"){await send150({title:ev.title,text:ev.title+": open this on your phone to join the game.",url:guestUrl},e.target);return}
+  if(e.target.id==="delEv"){
+    const b=e.target;
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete for everyone";return}
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}`,{method:"DELETE",headers:hdr()});
+    if(r.ok){try{localStorage.removeItem("150ct-host-"+slug)}catch(err){}location.href="/imposter"}else b.textContent="Couldn't delete";
+  }
+});
+
+load();
+setInterval(()=>{if(!document.hidden&&ev&&!busy)load()},2500);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ev)load()});
+}
+</script>
+</body>
+</html>

@@ -7,7 +7,7 @@ const P = globalThis.Prefill;
 const qs = (o) => "?" + new URLSearchParams(o);
 
 test("no params, or only unknown params, means no prefill", () => {
-  for (const tool of ["potluck", "meet", "gift", "registry", "squares", "golf", "split", "tz", "grams", "eat"]) {
+  for (const tool of ["potluck", "meet", "gift", "registry", "squares", "golf", "split", "tz", "grams", "eat", "imposter"]) {
     assert.equal(P.read(tool, ""), null, tool);
     assert.equal(P.read(tool, "?utm_source=x&foo=bar&edit="), null, tool);
   }
@@ -91,9 +91,18 @@ test("markup comes back as plain text, control characters and length are cut", (
 });
 
 test("every setup page loads prefill and reads its own tool", async () => {
-  for (const tool of ["potluck", "meet", "gift", "registry", "squares", "golf", "split", "tz", "grams", "eat"]) {
+  for (const tool of ["potluck", "meet", "gift", "registry", "squares", "golf", "split", "tz", "grams", "eat", "imposter"]) {
     const html = await readFile(`public/apps/${tool}/new.html`, "utf8");
     assert.ok(html.includes('<script src="/shared/prefill.js"></script>'), tool);
     assert.ok(html.includes(`Prefill.read("${tool}"`), tool);
   }
+});
+
+test("imposter: game, topics, own words, counts and switches", () => {
+  const T = ["food", "animals", "jobs"];
+  assert.deepEqual(P.read("imposter", qs({ game: "Imposter", topics: "Food,cars,animals", words: "Lakers|Tahoe cabin", imposters: "2", hint: "0" }), T),
+    { mode: "imposter", topics: ["food", "animals"], words: ["Lakers", "Tahoe cabin"], imps: 2, hint: false });
+  assert.deepEqual(P.read("imposter", qs({ game: "mafia", mafia: "2", detective: "no", doctor: "1", title: "Friday" }), T),
+    { title: "Friday", mode: "mafia", mafia: 2, doctor: true, detective: false });
+  assert.equal(P.read("imposter", qs({ game: "chess", imposters: "9", mafia: "0" }), T), null);
 });

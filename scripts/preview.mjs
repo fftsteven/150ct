@@ -84,6 +84,8 @@ const pages = {
   golfView: await page("apps/golf/view.html"),
   splitCreate: await page("apps/split/new.html"),
   splitView: await page("apps/split/view.html"),
+  imposterCreate: await page("apps/imposter/new.html"),
+  imposterView: await page("apps/imposter/view.html"),
   grams: await page("apps/grams/new.html"),
   tz: await page("apps/tz/new.html"),
 };
@@ -101,10 +103,11 @@ html,body{margin:0;height:100%;background:var(--bar)}
 body{display:flex;flex-direction:column;font:13px/1.4 system-ui,sans-serif}
 .bar{background:var(--bar);color:var(--barInk);display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-block:6px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .bar code{opacity:.75;overflow-wrap:anywhere;flex:1 1 200px}
+.bar select{font:inherit;color:inherit;background:var(--bar);border:1px solid rgba(255,255,255,.35);border-radius:6px;min-height:32px;padding:0 6px}
 .bar button{font:inherit;color:inherit;background:transparent;border:1px solid rgba(255,255,255,.35);border-radius:6px;min-height:32px;padding:0 10px;cursor:pointer}
 iframe{flex:1;border:0;width:100%;background:#fff}
 </style>
-<div class="bar"><button id="back" type="button" aria-label="Back">←</button><code id="url"></code><button id="other" type="button">Be a different guest</button><button id="reset" type="button">Reset data</button></div>
+<div class="bar"><button id="back" type="button" aria-label="Back">←</button><code id="url"></code><select id="phone" aria-label="Switch phone" hidden></select><button id="other" type="button">Be a different guest</button><button id="reset" type="button">Reset data</button></div>
 <iframe id="f" title="150ct"></iframe>
 <script>${api.outputFiles[0].text}</script>
 <script>
@@ -115,7 +118,7 @@ function route(u){
   var x=new URL(u, __ORIGIN);
   window.__ROUTE={path:x.pathname,search:x.search,hash:x.hash};
   var p=x.pathname.replace(/\\/$/,"")||"/";
-  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/tz"?"tz":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
+  var key=p==="/compare"?"c_index":/^\\/compare\\/[a-z0-9-]+$/.test(p)&&PAGES["c_"+p.slice(9)]?"c_"+p.slice(9):p==="/guides"?"g_index":/^\\/guides\\/[a-z0-9-]+$/.test(p)&&PAGES["g_"+p.slice(8)]?"g_"+p.slice(8):p==="/about"?"about":p==="/terms"?"terms":p==="/privacy"?"privacy":p==="/potluck"?"create":/^\\/potluck\\/[a-z0-9]+$/.test(p)?"view":p==="/eat"?"eatCreate":p==="/meet"?"meetCreate":/^\\/meet\\/[a-z0-9]+$/.test(p)?"meetView":p==="/gift"?"giftCreate":/^\\/gift\\/[a-z0-9]+$/.test(p)?"giftView":p==="/grams"?"grams":p==="/tz"?"tz":p==="/imposter"?"imposterCreate":/^\\/imposter\\/[a-z0-9]+$/.test(p)?"imposterView":p==="/split"?"splitCreate":/^\\/split\\/[a-z0-9]+$/.test(p)?"splitView":p==="/golf"?"golfCreate":/^\\/golf\\/[a-z0-9]+$/.test(p)?"golfView":p==="/squares"?"squaresCreate":/^\\/squares\\/[a-z0-9]+$/.test(p)?"squaresView":p==="/registry"?"registryCreate":/^\\/registry\\/[a-z0-9]+$/.test(p)?"registryView":"landing";
   document.getElementById("url").textContent="150ct.com"+(p==="/"?"/":p)+x.search;
   document.getElementById("f").srcdoc=PAGES[key];
 }
@@ -142,7 +145,15 @@ window.__FETCH=async function(u,o){
   API.save();return r;
 };
 document.getElementById("back").onclick=function(){if(stack.length)route(stack.pop())};
-document.getElementById("other").onclick=function(){try{localStorage.removeItem("150ct-me");Object.keys(localStorage).filter(function(k){return k.indexOf("150ct-host-")===0}).forEach(function(k){localStorage.removeItem(k)})}catch(e){}route(__ORIGIN+__ROUTE.path+__ROUTE.search)};
+// Each "guest" is a stashed identity (150ct-me + host keys), so you can hop between phones to try games.
+function ident(){var o={};try{Object.keys(localStorage).forEach(function(k){if(k==="150ct-me"||k.indexOf("150ct-host-")===0)o[k]=localStorage.getItem(k)})}catch(e){}return o}
+function phones(){try{return JSON.parse(localStorage.getItem("150ct-preview-phones")||"[]")}catch(e){return[]}}
+function stash(){var cur=ident(),me=cur["150ct-me"];if(!me)return;var id=JSON.parse(me).id,list=phones().filter(function(p){return JSON.parse(p["150ct-me"]).id!==id});list.push(cur);try{localStorage.setItem("150ct-preview-phones",JSON.stringify(list))}catch(e){}}
+function clearIdent(){Object.keys(ident()).forEach(function(k){localStorage.removeItem(k)})}
+function drawPhones(){var sel=document.getElementById("phone"),list=phones(),cur=ident()["150ct-me"],id=cur?JSON.parse(cur).id:"";sel.hidden=list.length<2;sel.innerHTML=list.map(function(p,i){var m=JSON.parse(p["150ct-me"]);var host=Object.keys(p).some(function(k){return k.indexOf("150ct-host-")===0});return '<option value="'+m.id+'"'+(m.id===id?" selected":"")+'>'+((m.name||"Guest "+(i+1))+(host?" (host)":"")).replace(/</g,"&lt;")+'</option>'}).join("")}
+document.getElementById("phone").onchange=function(e){stash();var v=e.target.value,p=phones().find(function(x){return JSON.parse(x["150ct-me"]).id===v});if(!p)return;try{clearIdent();Object.keys(p).forEach(function(k){localStorage.setItem(k,p[k])})}catch(err){}route(__ORIGIN+__ROUTE.path+__ROUTE.search);drawPhones()};
+document.getElementById("other").onclick=function(){try{stash();clearIdent()}catch(e){}route(__ORIGIN+__ROUTE.path+__ROUTE.search);setTimeout(function(){stash();drawPhones()},800)};
+setInterval(function(){if(ident()["150ct-me"]){stash();drawPhones()}},3000);
 document.getElementById("reset").onclick=function(){try{localStorage.clear()}catch(e){}location.reload()};
 route(${JSON.stringify(process.env.PREVIEW_START || "/")});
 </script>`;

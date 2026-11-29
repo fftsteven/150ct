@@ -93,6 +93,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <li>"Make a golf scorecard for me, Dan, Priya and Leo at Rancho Park, with skins."</li>
     <li>"Start a tab for our Tahoe trip with me, Sam, Jo and Lee."</li>
     <li>"What time is 5 PM Los Angeles in Seoul and London next Thursday?"</li>
+    <li>"Set up an Imposter game for tonight with our own words."</li>
     <li>"How many grams is 2/3 cup of brown sugar?"</li>
   </ul>
 
@@ -104,6 +105,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <tr><td>create_gift_exchange</td><td>Draws Secret Santa names. Each person taps their name to see who they're buying for. Nobody sees the pairs, including the AI.</td></tr>
     <tr><td>create_registry</td><td>Gift list from any store. Guests tap a gift so nothing is bought twice.</td></tr>
     <tr><td>create_golf_scorecard</td><td>Shared golf scorecard. Anyone in the group taps in scores, live leaderboard, optional handicaps and skins.</td></tr>
+    <tr><td>create_party_game</td><td>Imposter or Mafia room. Everyone joins on their own phone and gets a secret word or role. The AI never sees the words or roles.</td></tr>
     <tr><td>create_expense_split</td><td>Shared tab for a trip or dinner. Anyone adds what they paid, it shows who owes who in the fewest payments. No money handled.</td></tr>
     <tr><td>create_squares</td><td>Football squares grid. Guests tap their own squares, the host locks it to draw the numbers. No money handled.</td></tr>
     <tr><td>compare_time_zones</td><td>Shows one day in several cities' local times: converts a time, or lists the hours everyone is awake. Returns a link, stores nothing. Read only.</td></tr>
@@ -127,6 +129,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <tr><td><a href="/squares">Squares</a><br><code>150ct.com/squares</code></td><td>title, top (team across the top), side (team down the side), cost (display only), date</td></tr>
     <tr><td><a href="/golf">Scorecard</a><br><code>150ct.com/golf</code></td><td>course, date, holes (18 or 9), players (list; Name:handicap turns on handicaps), skins (1), par (9 or 18 numbers)</td></tr>
     <tr><td><a href="/split">Split</a><br><code>150ct.com/split</code></td><td>title, people (list), date, cur (USD, CAD, EUR, GBP, AUD, MXN, JPY, KRW or INR)</td></tr>
+    <tr><td><a href="/imposter">Imposter</a><br><code>150ct.com/imposter</code></td><td>game (imposter or mafia), title, topics (list: food, places, animals, jobs, home, sports, wear, events), words (your own secret words, list; with no topics, only these are used), imposters (1 to 3), hint (0 hides the topic from the imposter), mafia (1 to 5), doctor (0 or 1), detective (0 or 1)</td></tr>
     <tr><td><a href="/tz">Time zones</a><br><code>150ct.com/tz</code></td><td>cities (list), names (list, same order as cities), date</td></tr>
     <tr><td><a href="/grams">To Grams</a><br><code>150ct.com/grams</code></td><td>ing (ingredient), recipe (list of ingredient:amount:unit; units cup, tbsp, tsp; amounts like 2, 0.5, 1/2 or 1 1/2). Ingredients: flour, bread, wheat, sugar, brown, powdered, butter, oil, milk, water, cream, yogurt, honey, maple, oats, rice, cocoa, chips, pb, cornstarch, salt</td></tr>
     <tr><td><a href="/eat">Where to eat</a><br><code>150ct.com/eat</code></td><td>opener (first line of the text), places (list of restaurant names; each gets a Google Maps link)</td></tr>
@@ -146,6 +149,8 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <li><a href="/golf?course=Pebble%20Beach&amp;holes=9&amp;players=Steven:12,Dan:8">150ct.com/golf?course=Pebble%20Beach&amp;holes=9&amp;players=Steven:12,Dan:8</a></li>
     <li><a href="/split?title=Tahoe%20trip&amp;people=Me,Sam,Jo,Lee">150ct.com/split?title=Tahoe%20trip&amp;people=Me,Sam,Jo,Lee</a></li>
     <li><a href="/split?title=Seoul%20trip&amp;people=Steven,Jin,Min&amp;cur=KRW">150ct.com/split?title=Seoul%20trip&amp;people=Steven,Jin,Min&amp;cur=KRW</a></li>
+    <li><a href="/imposter?topics=food,animals&amp;imposters=2">150ct.com/imposter?topics=food,animals&amp;imposters=2</a></li>
+    <li><a href="/imposter?game=mafia&amp;mafia=2&amp;detective=0">150ct.com/imposter?game=mafia&amp;mafia=2&amp;detective=0</a></li>
     <li><a href="/tz?cities=Los%20Angeles,Seoul,London&amp;names=Steven,Jin,Amy&amp;date=2026-12-03">150ct.com/tz?cities=Los%20Angeles,Seoul,London&amp;names=Steven,Jin,Amy&amp;date=2026-12-03</a></li>
     <li><a href="/grams?recipe=flour:2:cup,sugar:1/2:cup,butter:1/2:cup,salt:1:tsp">150ct.com/grams?recipe=flour:2:cup,sugar:1/2:cup,butter:1/2:cup,salt:1:tsp</a></li>
     <li><a href="/grams?ing=brown">150ct.com/grams?ing=brown</a></li>

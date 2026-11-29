@@ -1,0 +1,4 @@
+/* Imposter: deep purple ground, yellow accent. Layout comes from /shared/app.css. */
+:root{--hero:#5a3fb0;--acc:#ffd23f;--slot:#5a3fb0}
+.hero .sprite svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+@media(max-width:600px){.hero .sprite{max-width:120px}}

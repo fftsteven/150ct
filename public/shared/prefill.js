@@ -134,6 +134,16 @@ const TOOLS={
     const ing=String(raw(q,["ing","ingredient"])).trim().toLowerCase();
     return done({ing:keys.includes(ing)?ing:"",items});
   },
+  // game=mafia&mafia=2&detective=0, or game=imposter&topics=food,animals&words=Lakers,Tahoe&imposters=2&hint=0
+  imposter(q,topics){
+    topics=topics||[];
+    const g=String(raw(q,["game","mode"])).trim().toLowerCase();
+    const flag=k=>{const v=String(raw(q,k)).trim();return yes(v)?true:/^(0|false|no|off|n)$/i.test(v)?false:null};
+    return done({title:text(q,["title","name"],80),mode:g==="mafia"||g==="imposter"?g:"",
+      topics:list(q,["topics","topic"],20,30).map(t=>t.toLowerCase()).filter(t=>topics.includes(t)),
+      words:list(q,["words","custom"],200,40),imps:int(raw(q,["imposters","imps"]),1,3),hint:flag("hint"),
+      mafia:int(raw(q,"mafia"),1,5),doctor:flag("doctor"),detective:flag("detective")});
+  },
   // places=Sonoratown|Kato (names; each gets a Google Maps link)
   eat(q){return done({opener:text(q,["opener","text","title"],120),places:list(q,"places",12,60)})},
 };

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Imposter and Mafia party game on everyone's phone, no app · 150ct</title>
+<meta name="description" content="Play Imposter or Mafia with one link. Everyone joins on their own phone, each phone shows a secret word or role, and nobody has to sit out to moderate. Free, no app, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Imposter">
+<meta property="og:description" content="Imposter or Mafia on everyone's phone. One link, nobody sits out to moderate. Free, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-imposter.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://150ct.com/imposter">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Imposter on 150ct">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Imposter">
+<meta name="twitter:description" content="Imposter or Mafia on everyone's phone. One link, nobody sits out to moderate. Free, no sign-up.">
+<meta name="twitter:image" content="https://150ct.com/shared/og-imposter.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/imposter/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
+<script src="/apps/imposter/lib.js"></script>
+<style>
+.form{display:grid;gap:22px;max-width:560px}
+.f{display:grid;gap:6px}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;justify-self:start}
+.seg button{min-height:44px;min-width:72px;padding:0 14px;border:0;background:var(--panel);color:var(--ink);font:700 15px Silkscreen,monospace}
+.seg button+button{border-left:2px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--hero);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:40px;padding:0 14px;border:2px solid var(--line);border-radius:999px;background:var(--panel);color:var(--ink);font:500 15px "Work Sans",sans-serif}
+.chips button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.more{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:0 14px}
+.more summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600;list-style:none}
+.more summary::-webkit-details-marker{display:none}
+.more summary::after{content:"+";font:700 18px Silkscreen,monospace;color:var(--mute)}
+.more[open] summary::after{content:"\2212"}
+.more textarea{width:100%;min-height:110px;margin-bottom:6px}
+.more .hint{padding-bottom:14px}
+.check{display:flex;gap:12px;align-items:flex-start;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.check input{width:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--hero)}
+.check span{display:grid;gap:2px}
+.check .hint{font-weight:400}
+.how{margin:0;color:var(--mute);font-size:15px}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="canonical" href="https://150ct.com/imposter">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Imposter by 150ct", "url": "https://150ct.com/imposter", "description": "Free party game room for Imposter and Mafia. The host sends one link, everyone joins on their own phone, and each phone shows its own secret word or role. In Mafia, everyone picks on their phone at night and the morning shows who was taken, so nobody has to sit out to moderate. No accounts, no app.", "applicationCategory": "GameApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["One link for the whole group, no room codes", "Each phone shows its own secret word or role", "Imposter: 8 topics or your own words, 1 to 3 imposters", "Mafia: doctor and detective, night picks on every phone, no narrator needed", "Random first speaker", "Play round after round in the same room", "No emails, no accounts, no app"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/", "description": "Free, no sign-up web tools for getting together: potluck sign-ups, finding a day that works, picking where to eat, gift exchange name draws, gift registries, football squares, a golf scorecard, splitting costs, times across time zones, an Imposter and Mafia party game and cups to grams for baking.", "publisher": {"@id": "https://150ct.com/#org"}}, {"@type": "HowTo", "name": "How to play Imposter or Mafia on everyone's phone", "url": "https://150ct.com/imposter", "estimatedCost": {"@type": "MonetaryAmount", "currency": "USD", "value": "0"}, "tool": {"@type": "HowToTool", "name": "A phone with a web browser for each player"}, "step": [{"@type": "HowToStep", "position": 1, "text": "Pick Imposter or Mafia and type your name."}, {"@type": "HowToStep", "position": 2, "text": "Send the link to the group chat."}, {"@type": "HowToStep", "position": 3, "text": "Everyone opens it on their own phone and types their name."}, {"@type": "HowToStep", "position": 4, "text": "Deal the cards. Each phone shows its own secret word or role."}, {"@type": "HowToStep", "position": 5, "text": "Talk it out and vote out loud."}]}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do you play Imposter?", "acceptedAnswer": {"@type": "Answer", "text": "Everyone gets the same secret word except the imposter, who only sees the topic. Go around and each say one word or a short clue about it. The imposter tries to blend in. Then everyone votes out loud on who they think the imposter is. Tap Show who it was to check."}}, {"@type": "Question", "name": "Can we play Mafia without a moderator?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each phone shows its role. At night everyone looks at their phone and picks a name, so nobody can tell who's who. The mafia pick who to take, the doctor picks who to save, the detective checks someone, and everyone else picks who they suspect. In the morning every phone shows what happened. You vote out loud and the host taps who was voted out."}}, {"@type": "Question", "name": "Does everyone need the app or an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. The host sends one link, and everyone opens it in their phone browser and types their name."}}, {"@type": "Question", "name": "How many players do you need?", "acceptedAnswer": {"@type": "Answer", "text": "Imposter works with 3 to 20 players. Mafia needs at least 4, and is best with 6 or more."}}, {"@type": "Question", "name": "Can I use my own words?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Add your own words, like inside jokes or people you all know, on their own or mixed with the built-in topics."}}, {"@type": "Question", "name": "How long does the link last?", "acceptedAnswer": {"@type": "Answer", "text": "Play as many rounds as you like. The room deletes itself 30 days after it's made, and the host can delete it sooner."}}]}]}</script>
+<style>
+.qs{padding-top:0}
+.qs details{max-width:640px}
+.qs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 14px Silkscreen,monospace;color:var(--mute)}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"+";font:700 18px Silkscreen,monospace}
+.qs details[open] summary::after{content:"\2212"}
+.qs h3{font:600 16px/1.4 "Work Sans",sans-serif;margin:18px 0 4px}
+.qs p{margin:0;color:var(--mute);font-size:15px}
+.qs ol{margin:0;padding-left:22px;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Imposter</h1>
+      <div class="det"><div><span>Everyone joins on their own phone and gets a secret card. Nobody has to sit out to run the game.</span></div></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="A face down card"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <form class="form" id="form" novalidate>
+      <h2 id="heading" hidden></h2>
+      <div class="f"><span style="font-weight:600">Game</span><div class="seg" id="mode" role="group" aria-label="Game"><button type="button" data-mode="imposter" aria-pressed="true">Imposter</button><button type="button" data-mode="mafia" aria-pressed="false">Mafia</button></div>
+        <p class="how" id="how"></p></div>
+
+      <div id="impSet" class="form" style="gap:22px">
+        <div class="f"><span style="font-weight:600">Topics</span><div class="chips" id="topics"></div></div>
+        <details class="more" id="ownBox"><summary><span>Your own words <span class="hint" id="ownN" style="font-weight:400"></span></span></summary>
+          <textarea id="own" maxlength="8000" placeholder="One per line. Inside jokes, people you all know, anything." aria-label="Your own words"></textarea>
+          <p class="hint">Mixed in with the topics you picked. Turn every topic off to use only yours.</p>
+        </details>
+        <div class="f"><span style="font-weight:600">Imposters</span><div class="seg" id="imps" role="group" aria-label="Imposters"><button type="button" data-n="1" aria-pressed="true">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div></div>
+        <label class="check" for="hint"><input type="checkbox" id="hint" checked><span><b>Imposter sees the topic</b><span class="hint">Gives them a fighting chance. Turn off for hard mode.</span></span></label>
+      </div>
+
+      <div id="mafSet" class="form" style="gap:22px" hidden>
+        <div class="f"><span style="font-weight:600">Mafia</span><div class="seg" id="mafia" role="group" aria-label="How many mafia"><button type="button" data-n="0" aria-pressed="true">Auto</button><button type="button" data-n="1" aria-pressed="false">1</button><button type="button" data-n="2" aria-pressed="false">2</button><button type="button" data-n="3" aria-pressed="false">3</button></div>
+          <p class="hint">Auto is about one for every four players.</p></div>
+        <label class="check" for="doctor"><input type="checkbox" id="doctor" checked><span><b>Doctor</b><span class="hint">Picks someone to save each night.</span></span></label>
+        <label class="check" for="detective"><input type="checkbox" id="detective" checked><span><b>Detective</b><span class="hint">Checks one person each night and learns if they're mafia.</span></span></label>
+      </div>
+
+      <div class="f" id="nameF"><label for="name">Your name</label><input id="name" maxlength="24" placeholder="So you're in the game too" autocomplete="given-name"></div>
+      <div class="linkrow"><button class="btn" id="submit" type="submit">Make the room</button><span class="status" id="status" aria-live="polite" style="margin:0"></span></div>
+    </form>
+  </div>
+</main>
+<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How it works</h3><ol><li>Pick Imposter or Mafia and type your name.</li><li>Send the link to the group chat.</li><li>Everyone opens it on their own phone and types their name.</li><li>Deal the cards. Each phone shows its own secret word or role.</li><li>Talk it out and vote out loud.</li></ol><h3>How do you play Imposter?</h3><p>Everyone gets the same secret word except the imposter, who only sees the topic. Go around and each say one word or a short clue about it. The imposter tries to blend in. Then everyone votes out loud on who they think the imposter is. Tap Show who it was to check.</p><h3>Can we play Mafia without a moderator?</h3><p>Yes. Each phone shows its role. At night everyone looks at their phone and picks a name, so nobody can tell who&#x27;s who. The mafia pick who to take, the doctor picks who to save, the detective checks someone, and everyone else picks who they suspect. In the morning every phone shows what happened. You vote out loud and the host taps who was voted out.</p><h3>Does everyone need the app or an account?</h3><p>No. It&#x27;s a web page. The host sends one link, and everyone opens it in their phone browser and types their name.</p><h3>How many players do you need?</h3><p>Imposter works with 3 to 20 players. Mafia needs at least 4, and is best with 6 or more.</p><h3>Can I use my own words?</h3><p>Yes. Add your own words, like inside jokes or people you all know, on their own or mixed with the built-in topics.</p><h3>How long does the link last?</h3><p>Play as many rounds as you like. The room deletes itself 30 days after it&#x27;s made, and the host can delete it sooner.</p></details></div></section>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself after 30 days.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></div></footer>
+
+<script>
+{
+const {TOPICS,card,esc}=window.I;
+const $=id=>document.getElementById(id);
+const editSlug=new URLSearchParams(location.search).get("edit")||"";
+let hostKey="";
+try{hostKey=editSlug?localStorage.getItem("150ct-host-"+editSlug)||"":""}catch(e){}
+$("sprite").innerHTML=card();
+
+let me={};try{me=JSON.parse(localStorage.getItem("150ct-me")||"{}")||{}}catch(e){}
+if(me.name)$("name").value=me.name;
+
+let mode="imposter",imps=1,mafia=0,topics=new Set(TOPICS.map(t=>t[0])),title="";
+const HOW={imposter:"Everyone gets the same word except the imposter. Take turns giving a clue, then vote on who's faking it.",mafia:"Each phone gets a role. At night everyone picks on their phone, the morning shows who was taken, and you vote out loud."};
+function draw(){
+  $("mode").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.mode===mode)));
+  $("imps").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.n)===imps)));
+  $("mafia").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.n)===mafia)));
+  $("topics").innerHTML=TOPICS.map(([k,n])=>`<button type="button" data-t="${k}" aria-pressed="${topics.has(k)}">${esc(n)}</button>`).join("");
+  $("impSet").hidden=mode!=="imposter";$("mafSet").hidden=mode!=="mafia";
+  $("how").textContent=HOW[mode];
+  const n=words().length;$("ownN").textContent=n?"· "+n:"";
+}
+const words=()=>$("own").value.split(/\n|,/).map(s=>s.trim()).filter(Boolean);
+$("mode").addEventListener("click",e=>{const b=e.target.closest("[data-mode]");if(b){mode=b.dataset.mode;draw()}});
+$("imps").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){imps=Number(b.dataset.n);draw()}});
+$("mafia").addEventListener("click",e=>{const b=e.target.closest("[data-n]");if(b){mafia=Number(b.dataset.n);draw()}});
+$("topics").addEventListener("click",e=>{const b=e.target.closest("[data-t]");if(!b)return;topics.has(b.dataset.t)?topics.delete(b.dataset.t):topics.add(b.dataset.t);draw()});
+$("own").addEventListener("input",()=>{const n=words().length;$("ownN").textContent=n?"· "+n:""});
+draw();
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const st=t=>$("status").textContent=t;
+  const name=$("name").value.trim();
+  if(!editSlug&&!name){st("Type your name so you're in the game.");$("name").focus();return}
+  if(mode==="imposter"&&!topics.size&&!words().length){st("Pick a topic or add your own words.");return}
+  const payload={...(title?{title}:{}),mode,topics:[...topics],custom:words(),imps,hint:$("hint").checked,mafia,doctor:$("doctor").checked,detective:$("detective").checked};
+  $("submit").disabled=true;st("Saving…");
+  try{
+    const r=await fetch("/api/links"+(editSlug?"?slug="+encodeURIComponent(editSlug):""),{method:editSlug?"PUT":"POST",headers:{"content-type":"application/json",...(hostKey?{"x-host-key":hostKey}:{})},body:JSON.stringify(editSlug?{data:payload}:{type:"imposter",data:payload})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Couldn't save.");
+    if(editSlug){location.href="/imposter/"+editSlug;return}
+    try{localStorage.setItem("150ct-host-"+j.slug,j.hostKey);localStorage.setItem("150ct-me",JSON.stringify({...me,name}));localStorage.setItem("150ct-imp-join-"+j.slug,"1")}catch(err){}
+    location.href="/imposter/"+j.slug+"#host="+j.hostKey;
+  }catch(err){st(err.message||"Couldn't save. Try again.");$("submit").disabled=false}
+});
+
+async function init(){
+  if(!editSlug){
+    // Prefill link: /imposter?game=mafia&mafia=2 or ?topics=food,animals&words=Lakers. The host still taps Make the room.
+    const pre=window.Prefill.read("imposter",location.search,TOPICS.map(t=>t[0]));
+    if(!pre)return;
+    if(pre.title)title=pre.title;
+    if(pre.mode)mode=pre.mode;
+    if(pre.topics||pre.words)topics=new Set(pre.topics||[]);
+    if(pre.words){$("own").value=pre.words.join("\n");$("ownBox").open=true}
+    if(pre.imps)imps=pre.imps;
+    if(pre.mafia)mafia=pre.mafia;
+    for(const k of ["hint","doctor","detective"])if(pre[k]!=null)$(k).checked=pre[k];
+    draw();
+    return;
+  }
+  $("heading").hidden=false;
+  $("heading").innerHTML=`Game settings <a href="/imposter/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
+  $("submit").textContent="Save";$("nameF").hidden=true;
+  try{
+    const r=await fetch("/api/links?slug="+encodeURIComponent(editSlug),{headers:hostKey?{"x-host-key":hostKey}:{}});
+    const j=await r.json();
+    if(!r.ok||!j.isHost)throw 0;
+    const ev=j.link.data;
+    mode=ev.mode;imps=ev.imps;mafia=ev.mafia;topics=new Set(ev.topics);
+    $("own").value=(ev.custom||[]).join("\n");if(ev.custom?.length)$("ownBox").open=true;
+    $("hint").checked=ev.hint;$("doctor").checked=ev.doctor;$("detective").checked=ev.detective;
+    draw();
+  }catch(e){$("status").textContent="Only the host can change this.";$("submit").disabled=true}
+}
+init();
+}
+</script>
+</body>
+</html>
