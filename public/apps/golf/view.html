@@ -228,7 +228,7 @@ function renderBoard(){
         +`<p class="hint" style="margin-top:8px">${s.holes.map(x=>x.p?`${x.h}: ${esc(x.p.name)}${x.n>1?" ("+x.n+")":""}`:`${x.h}: tie`).join(" · ")}${s.carry?` · ${s.carry} carrying over`:""}</p>`
       :`<p class="hint">No hole finished yet.</p>`)+`</div>`;
   }
-  html+=`<button class="btn ghost send2" id="sendRes" type="button">Send the results</button>`;
+  html+=`<p class="mk">150ct.com</p><button class="btn ghost send2" id="sendRes" type="button">Send the results</button>`;
   $("board").innerHTML=html;
 }
 

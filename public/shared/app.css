@@ -127,3 +127,6 @@ a{color:inherit;text-underline-offset:3px}
 .rmx{position:relative;font-size:0!important;color:var(--ink)!important}
 .rmx::before,.rmx::after{content:"";position:absolute;left:50%;top:50%;width:16px;height:2.5px;border-radius:2px;background:currentColor;transform:translate(-50%,-50%) rotate(45deg)}
 .rmx::after{transform:translate(-50%,-50%) rotate(-45deg)}
+/* small site mark under the parts people screenshot */
+.mk{display:block;margin:6px 0 0;text-align:right;font:400 11px/1 Silkscreen,monospace;letter-spacing:.04em;color:var(--mute);opacity:.75}
+.got .mk{color:inherit;text-align:center;margin-top:10px;opacity:.6}

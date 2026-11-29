@@ -129,7 +129,7 @@ function render(){
   if(mine){
     const card=!opened
       ?`<button class="open" id="openIt" type="button">${gift()}Tap to see who you got</button>`
-      :`<div class="got"><small>${esc(nameOf(mine.k))}, you're getting a gift for</small><b>${esc(mine.to)}</b><div class="wish"><i>${esc(mine.to)}'s wishlist</i>${mine.toWish?esc(mine.toWish):"Nothing yet. Check back later."}</div></div>`;
+      :`<div class="got"><small>${esc(nameOf(mine.k))}, you're getting a gift for</small><b>${esc(mine.to)}</b><div class="wish"><i>${esc(mine.to)}'s wishlist</i>${mine.toWish?esc(mine.toWish):"Nothing yet. Check back later."}</div><span class="mk">150ct.com</span></div>`;
     const keep=$("wishIn")&&document.activeElement===$("wishIn")?$("wishIn").value:null;
     $("mine").innerHTML=card+(opened?`<div class="mywish"><label for="wishIn">Your wishlist</label><p class="hint">One line. Only whoever drew you sees it.</p><div class="linkrow"><input id="wishIn" maxlength="120" placeholder="e.g. Coffee, socks, anything blue" value="${esc(keep??mine.wish)}"><button class="btn" id="saveWish" type="button">Save</button></div></div>`:"");
     if(keep!=null){$("wishIn").focus()}
