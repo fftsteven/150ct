@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scorecard · 150ct</title>
+<meta name="description" content="Tap in scores hole by hole. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Scorecard">
+<meta property="og:description" content="Tap in scores hole by hole. The leaderboard updates for everyone. Free, no sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-golf.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/golf/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/golf/lib.js"></script>
+<style>
+.col{max-width:720px}
+.tabs{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:18px}
+.tabs button{min-height:46px;border:0;background:var(--panel);color:var(--ink);font:700 14px Silkscreen,monospace}
+.tabs button+button{border-left:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--hero);color:#fff}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:thin;scroll-snap-type:x proximity}
+.strip button{flex:none;width:40px;height:40px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:50%;font:700 14px Silkscreen,monospace;scroll-snap-align:center}
+.strip button.done{background:var(--done);color:var(--mute)}
+.strip button.part{border-color:var(--hero)}
+.strip button[aria-current=true]{background:var(--hero);border-color:var(--hero);color:#fff}
+.hh{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:10px;margin:8px 0 14px}
+.hh .nav{width:48px;height:48px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:700 20px Silkscreen,monospace}
+.hh .nav:disabled{opacity:.3;cursor:default}
+.hh div{text-align:center}
+.hh h2{margin:0;font-size:30px}
+.pp{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:700 13px Silkscreen,monospace;color:var(--mute)}
+.pp button{width:40px;height:36px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:700 15px Silkscreen,monospace}
+.pp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.rows{display:grid;gap:10px}
+.prow{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:10px 12px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.prow .pn b{display:block;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .pn span{color:var(--mute);font-size:14px}
+.sp{display:flex;align-items:center;gap:6px}
+.sp button.pm{width:48px;height:48px;border:2px solid var(--ink);background:var(--panel);color:var(--ink);font:700 22px Silkscreen,monospace;border-radius:10px}
+.sp .val{width:58px;height:58px;display:grid;place-items:center;align-content:center;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:0}
+.sp .val b{font:700 24px Silkscreen,monospace;line-height:1}
+.sp .val small{font-size:10px;line-height:1.2;color:var(--mute);margin-top:2px}
+.sp .val.empty b{opacity:.35}
+.sp .val.u b{color:var(--under)}
+.next{margin-top:16px;width:100%}
+.under{color:var(--under)}
+.lb{display:grid;gap:0;background:var(--panel);border:2px solid var(--line);border-radius:10px;overflow:hidden}
+.lr{display:grid;grid-template-columns:40px minmax(0,1fr) 64px 52px 52px;gap:8px;align-items:center;padding:10px 12px;min-height:52px}
+.lr+.lr{border-top:2px solid var(--line)}
+.lr.h{min-height:0;padding:8px 12px;font-size:12px;color:var(--mute);background:var(--bg)}
+.lr .pos{font:700 14px Silkscreen,monospace;color:var(--mute)}
+.lr .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lr .tp{font:700 20px Silkscreen,monospace;text-align:right}
+.lr .n{text-align:right;color:var(--mute);font-size:14px}
+.lr.h .tp,.lr.h .n{font:inherit;text-align:right}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:12px}
+.seg button{min-height:40px;min-width:72px;border:0;background:var(--panel);color:var(--ink);font:700 13px Silkscreen,monospace}
+.seg button[aria-pressed=true]{background:var(--hero);color:#fff}
+.sk{margin-top:22px}
+.sk ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}
+.sk li{display:flex;justify-content:space-between;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:8px 12px}
+.cardwrap{overflow-x:auto;border:2px solid var(--line);border-radius:10px;background:var(--panel)}
+table.card{border-collapse:collapse;font-size:14px;min-width:100%}
+.card th,.card td{padding:0;text-align:center;border-left:1px solid var(--line);height:40px;min-width:34px}
+.card tr+tr th,.card tr+tr td{border-top:1px solid var(--line)}
+.card th:first-child{position:sticky;left:0;z-index:1;background:var(--panel);text-align:left;padding:0 10px;min-width:96px;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border-left:0;font-weight:600}
+.card .hr th,.card .hr td{font:700 12px Silkscreen,monospace;background:var(--hero);color:#fff}
+.card .hr th:first-child{background:var(--hero)}
+.card .pr td{color:var(--mute);font-size:13px}
+.card .sum{font-weight:700;background:color-mix(in srgb,var(--hero) 8%,var(--panel))}
+.card td button{all:unset;cursor:pointer;display:grid;place-items:center;width:100%;height:40px}
+.card td i{font-style:normal;display:inline-grid;place-items:center;width:26px;height:26px;line-height:1}
+.card td i.e2{border-radius:50%;border:1.5px solid var(--under);box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--under);color:var(--under)}
+.card td i.e1{border-radius:50%;border:1.5px solid var(--under);color:var(--under)}
+.card td i.b1{border:1.5px solid var(--ink)}
+.card td i.b2{border:1.5px solid var(--ink);box-shadow:0 0 0 2px var(--panel),0 0 0 3.5px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
+.legend i{font-style:normal;display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px}
+.send2{margin-top:18px}
+@media(max-width:420px){.lr{grid-template-columns:34px minmax(0,1fr) 56px 44px 44px;gap:6px;padding:10px}.sp button.pm{width:44px;height:44px}.sp .val{width:52px;height:52px}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script src="/shared/send.js"></script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<div id="admin"></div>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1 id="title">Loading…</h1>
+      <div class="det" id="det"></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Golf flag"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap col" id="main" hidden>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="score" aria-selected="true">Score</button>
+      <button type="button" role="tab" data-tab="board" aria-selected="false">Leaders</button>
+      <button type="button" role="tab" data-tab="card" aria-selected="false">Card</button>
+    </div>
+    <section id="score">
+      <div class="strip" id="strip" aria-label="Holes"></div>
+      <div class="hh"><button class="nav" id="prev" type="button" aria-label="Previous hole">‹</button><div><h2 id="holeN"></h2><div class="pp" id="holeP" role="group" aria-label="Par for this hole"></div></div><button class="nav" id="next" type="button" aria-label="Next hole">›</button></div>
+      <div class="rows" id="rows"></div>
+      <button class="btn next" id="nextBtn" type="button" hidden></button>
+    </section>
+    <section id="board" hidden></section>
+    <section id="card" hidden></section>
+    <p class="status" id="status" aria-live="polite"></p>
+    <p class="hint" id="howto">Anyone with this link can tap in scores. Set the par for each hole as you go. Tap the number to give a par, or use − and +.</p>
+    <div class="nudge" id="nudge" hidden><p><b>Nice round.</b>Want a scorecard for your next one? Make one in a minute.</p><a class="btn" href="/golf">Make your own</a></div>
+  </div>
+  <div class="wrap" id="missing" hidden><p class="hint" id="missingText"></p><p><a href="/golf">Make a scorecard</a></p></div>
+</main>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself 30 days after the round.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span><a href="/golf">Make your own</a></div></footer>
+
+<script>
+{
+const {flag,esc,copyText,fmtDay,toPar,merge,totals,ranked,skins}=window.G;
+const $=id=>document.getElementById(id);
+const slug=location.pathname.split("/").filter(Boolean).pop();
+const guestUrl=location.origin+"/golf/"+slug;
+$("sprite").innerHTML=flag();
+
+let hostKey="";
+try{
+  const m=location.hash.match(/host=([a-z0-9]+)/);
+  if(m){hostKey=m[1];localStorage.setItem("150ct-host-"+slug,hostKey);history.replaceState(null,"",location.pathname)}
+  else hostKey=localStorage.getItem("150ct-host-"+slug)||"";
+}catch(e){}
+
+// One identity per browser, shared with the other apps.
+let myId="",myName="";
+try{const s=JSON.parse(localStorage.getItem("150ct-me")||"null");if(s){myId=s.id||"";myName=s.name||""}}catch(e){}
+if(!/^[a-z0-9]{20,40}$/.test(myId))myId=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(36).padStart(2,"0")).join("").slice(0,28);
+try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:myName}))}catch(e){}
+
+// sc: everyone's boxes merged. pend: this browser's taps not saved yet (null clears a box).
+let ev=null,basePar=[],docs={},sc={},pend={},isHost=false,tab="score",hole=0,mode="gross",saving=false,saveT=null,tapped=false;
+const hdr=()=>hostKey?{"x-host-key":hostKey}:{};
+const status=t=>$("status").textContent=t;
+const holeKey="150ct-golf-hole-"+slug;
+const val=(p,h)=>sc[p.id+":"+h];
+function recompute(){
+  sc=merge(Object.values(docs));
+  for(const [k,v] of Object.entries(pend)){if(v==null)delete sc[k];else sc[k]=v}
+  // Par starts at the host's (4 by default) and anyone can change it on the hole.
+  ev.par=basePar.map((p,i)=>sc["par:"+(i+1)]??p);
+}
+const hasHcp=()=>ev.players.some(p=>p.hcp!=null);
+const parTot=()=>ev.par.reduce((a,b)=>a+b,0);
+const NAMES={"-3":"Albatross","-2":"Eagle","-1":"Birdie","0":"Par","1":"Bogey","2":"Double","3":"Triple"};
+const word=(v,par)=>v===1?"Ace":NAMES[v-par]||(v-par>0?"+"+(v-par):"");
+const cls=(v,par)=>v==null?"":v-par<=-2?"e2":v-par===-1?"e1":v-par===1?"b1":v-par>=2?"b2":"";
+const holeDone=h=>ev.players.every(p=>val(p,h)!=null);
+const holePart=h=>ev.players.some(p=>val(p,h)!=null);
+// Start on the first hole somebody hasn't finished.
+function firstOpen(){for(let h=1;h<=ev.holes;h++)if(!holeDone(h))return h;return ev.holes}
+
+function renderEvent(){
+  document.title=ev.title;$("title").textContent=ev.title;
+  const where=ev.course&&ev.course!==ev.title?ev.course:"";
+  $("det").innerHTML=[
+    where&&`<div><b>Where</b><span>${esc(where)}</span></div>`,
+    ev.date&&`<div><b>When</b><span>${esc(fmtDay(ev.date))}</span></div>`,
+    `<div><b>Holes</b><span>${ev.holes}</span></div>`,
+  ].filter(Boolean).join("");
+  $("main").hidden=false;
+}
+
+function render(){
+  recompute();
+  if(hole<1||hole>ev.holes)hole=firstOpen();
+  document.querySelectorAll("[data-tab]").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab===tab)));
+  for(const t of ["score","board","card"])$(t).hidden=t!==tab;
+  $("howto").hidden=tab!=="score";
+  if(tab==="score")renderScore();else if(tab==="board")renderBoard();else renderCard();
+  if(isHost)renderAdmin();
+}
+
+function renderScore(){
+  const tot=Object.fromEntries(totals(ev,sc).map(t=>[t.p.id,t]));
+  $("strip").innerHTML=Array.from({length:ev.holes},(_,i)=>{const h=i+1;return `<button type="button" data-hole="${h}" class="${holeDone(h)?"done":holePart(h)?"part":""}" aria-current="${h===hole}" aria-label="Hole ${h}${holeDone(h)?", done":""}">${h}</button>`}).join("");
+  const cur=$("strip").querySelector("[aria-current=true]");
+  if(cur){const s=$("strip");s.scrollLeft=cur.offsetLeft-s.clientWidth/2+cur.clientWidth/2}
+  const par=ev.par[hole-1];
+  $("holeN").textContent="Hole "+hole;
+  $("holeP").innerHTML="Par"+[3,4,5].map(n=>`<button type="button" data-par="${n}" aria-pressed="${n===par}" aria-label="Par ${n}">${n}</button>`).join("");
+  $("prev").disabled=hole<=1;$("next").disabled=hole>=ev.holes;
+  $("rows").innerHTML=ev.players.map(p=>{
+    const v=val(p,hole),t=tot[p.id];
+    const sum=t.thru?`<span class="${t.toPar<0?"under":""}">${toPar(t.toPar)}</span> thru ${t.thru}`:"Not started";
+    return `<div class="prow"><div class="pn"><b>${esc(p.name)}</b><span>${sum}</span></div><div class="sp">
+      <button class="pm" type="button" data-pm="-1" data-p="${p.id}" aria-label="${esc(p.name)} one less">−</button>
+      <button class="val${v==null?" empty":v<par?" u":""}" type="button" data-set="${p.id}" aria-label="${esc(p.name)}: ${v==null?"no score, tap for par":v}"><b>${v??par}</b><small>${v==null?"tap":esc(word(v,par))}</small></button>
+      <button class="pm" type="button" data-pm="1" data-p="${p.id}" aria-label="${esc(p.name)} one more">+</button></div></div>`;
+  }).join("");
+  const done=holeDone(hole);
+  $("nextBtn").hidden=!done;
+  $("nextBtn").textContent=hole<ev.holes?"Next hole":"See the leaders";
+}
+
+function boardRows(){return ranked(totals(ev,sc),mode==="net"?"net":"toPar")}
+function renderBoard(){
+  const hc=hasHcp();if(!hc)mode="gross";
+  const rows=boardRows(),key=mode==="net"?"net":"toPar";
+  let html=hc?`<div class="seg" role="group" aria-label="Scoring"><button type="button" data-mode="gross" aria-pressed="${mode==="gross"}">Gross</button><button type="button" data-mode="net" aria-pressed="${mode==="net"}">Net</button></div>`:"";
+  html+=`<div class="lb"><div class="lr h"><span></span><span>Player</span><span class="tp">To par</span><span class="n">Thru</span><span class="n">${mode==="net"?"Hcp":"Total"}</span></div>`
+    +rows.map(r=>`<div class="lr"><span class="pos">${r.pos}</span><span class="nm">${esc(r.p.name)}</span><span class="tp ${r.thru&&r[key]<0?"under":""}">${r.thru?toPar(r[key]):"–"}</span><span class="n">${r.thru===ev.holes?"F":r.thru||"–"}</span><span class="n">${mode==="net"?(r.p.hcp??"–"):(r.strokes||"–")}</span></div>`).join("")+`</div>`;
+  if(ev.skins){
+    const s=skins(ev,sc),won=ev.players.filter(p=>s.won[p.id]).sort((a,b)=>s.won[b.id]-s.won[a.id]);
+    html+=`<div class="sk"><h2 style="font-size:22px">Skins</h2>`+(s.holes.length
+      ?`<ul>${won.map(p=>`<li><b>${esc(p.name)}</b><span>${s.won[p.id]} skin${s.won[p.id]>1?"s":""}</span></li>`).join("")}</ul>`
+        +`<p class="hint" style="margin-top:8px">${s.holes.map(x=>x.p?`${x.h}: ${esc(x.p.name)}${x.n>1?" ("+x.n+")":""}`:`${x.h}: tie`).join(" · ")}${s.carry?` · ${s.carry} carrying over`:""}</p>`
+      :`<p class="hint">No hole finished yet.</p>`)+`</div>`;
+  }
+  html+=`<button class="btn ghost send2" id="sendRes" type="button">Send the results</button>`;
+  $("board").innerHTML=html;
+}
+
+function renderCard(){
+  const t=Object.fromEntries(totals(ev,sc).map(x=>[x.p.id,x]));
+  const nines=ev.holes===18?[[1,9,"Out"],[10,18,"In"]]:[[1,9,"Tot"]];
+  const head=`<tr class="hr"><th>Hole</th>`+nines.map(([a,b,l])=>Array.from({length:b-a+1},(_,i)=>`<td>${a+i}</td>`).join("")+`<td>${l}</td>`).join("")+(ev.holes===18?`<td>Tot</td>`:"")+(hasHcp()?`<td>Net</td>`:"")+`</tr>`;
+  const sum=(a,b)=>ev.par.slice(a-1,b).reduce((x,y)=>x+y,0);
+  const parRow=`<tr class="pr"><th>Par</th>`+nines.map(([a,b])=>ev.par.slice(a-1,b).map(p=>`<td>${p}</td>`).join("")+`<td class="sum">${sum(a,b)}</td>`).join("")+(ev.holes===18?`<td class="sum">${parTot()}</td>`:"")+(hasHcp()?`<td></td>`:"")+`</tr>`;
+  const prow=p=>{
+    const x=t[p.id],part=(a,b)=>{let s=0,n=0;for(let h=a;h<=b;h++){const v=val(p,h);if(v!=null){s+=v;n++}}return n?s:""};
+    return `<tr><th>${esc(p.name)}</th>`+nines.map(([a,b])=>Array.from({length:b-a+1},(_,i)=>{const h=a+i,v=val(p,h);return `<td><button type="button" data-go="${h}" aria-label="${esc(p.name)} hole ${h}: ${v??"no score"}"><i class="${cls(v,ev.par[h-1])}">${v??""}</i></button></td>`}).join("")+`<td class="sum">${part(a,b)}</td>`).join("")
+      +(ev.holes===18?`<td class="sum">${x.strokes||""}</td>`:"")+(hasHcp()?`<td class="sum">${x.thru&&p.hcp!=null?x.strokes-Math.round(p.hcp*x.thru/ev.holes):""}</td>`:"")+`</tr>`;
+  };
+  $("card").innerHTML=`<div class="cardwrap"><table class="card">${head}${parRow}${ev.players.map(prow).join("")}</table></div>
+    <div class="legend"><span><i style="border-radius:50%;border:1.5px solid var(--under)"></i>Birdie or better</span><span><i style="border:1.5px solid var(--ink)"></i>Bogey or worse</span><span>Tap a score to change it.</span></div>`;
+}
+
+function renderAdmin(){
+  if($("admin").dataset.on)return;
+  $("admin").dataset.on="1";
+  $("admin").innerHTML=hostPanel({url:guestUrl,hostUrl:guestUrl+"#host="+hostKey,edit:{href:"/golf?edit="+slug,label:"Edit players and par"}});
+}
+
+function resultsText(){
+  const key=mode==="net"?"net":"toPar";
+  const lines=boardRows().filter(r=>r.thru).map(r=>`${r.pos}. ${r.p.name} ${toPar(r[key])}${r.thru<ev.holes?` thru ${r.thru}`:` (${r.strokes})`}`);
+  let s=`${ev.title}${ev.date?" · "+fmtDay(ev.date):""}\n${mode==="net"?"Net\n":""}\n${lines.join("\n")||"No scores yet"}`;
+  if(ev.skins){const k=skins(ev,sc),w=ev.players.filter(p=>k.won[p.id]);if(w.length)s+=`\n\nSkins: ${w.map(p=>`${p.name} ${k.won[p.id]}`).join(", ")}`}
+  return s;
+}
+
+async function load(){
+  try{
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}&me=${myId}`,{headers:hdr(),cache:"no-store"});
+    const j=await r.json();
+    if(!r.ok){$("title").textContent="Not found";$("missingText").textContent=j.error||"This scorecard doesn't exist.";$("missing").hidden=false;return}
+    const first=!ev;
+    ev=j.link.data;basePar=[...ev.par];docs=j.responses||{};recompute();
+    if(first){
+      isHost=j.isHost;
+      if(!isHost&&hostKey){hostKey="";try{localStorage.removeItem("150ct-host-"+slug)}catch(e){}}
+      recompute();
+      let saved=0;try{saved=Number(localStorage.getItem(holeKey))||0}catch(e){}
+      hole=saved>=1&&saved<=ev.holes?saved:firstOpen();
+    }
+    renderEvent();
+    // Don't redraw under a finger mid-tap; the save will bring fresh data.
+    if(first||!Object.keys(pend).length)render();
+  }catch(e){if(!ev)$("title").textContent="Couldn't load this"}
+}
+
+async function save(){
+  if(saving)return;
+  const s=pend;if(!Object.keys(s).length)return;
+  saving=true;status("Saving…");
+  try{
+    const r=await fetch(`/api/responses?slug=${encodeURIComponent(slug)}`,{method:"POST",headers:{"content-type":"application/json",...hdr()},body:JSON.stringify({id:myId,s})});
+    const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error);
+    for(const k of Object.keys(s))if(pend[k]===s[k])delete pend[k];
+    if(j.responses)docs=j.responses;
+    status("Saved.");
+    if(!isHost)$("nudge").hidden=!(tapped&&ev.holes&&totals(ev,sc).some(t=>t.thru===ev.holes));
+  }catch(e){status(e.message||"Couldn't save that. Trying again…");clearTimeout(saveT);saveT=setTimeout(save,3000)}
+  saving=false;render();
+  if(Object.keys(pend).length){clearTimeout(saveT);saveT=setTimeout(save,600)}
+}
+const queue=()=>{clearTimeout(saveT);saveT=setTimeout(save,700)};
+function setScore(pid,v){pend[pid+":"+hole]=v;tapped=true;render();queue()}
+function setPar(n){if(ev.par[hole-1]===n)return;pend["par:"+hole]=n;render();queue()}
+
+const go=h=>{hole=Math.max(1,Math.min(ev.holes,h));try{localStorage.setItem(holeKey,String(hole))}catch(e){}render()};
+$("main").addEventListener("click",async e=>{
+  const t=e.target.closest("button");if(!t||!ev)return;
+  if(t.dataset.tab){tab=t.dataset.tab;render();return}
+  if(t.dataset.hole){go(Number(t.dataset.hole));return}
+  if(t.dataset.go){tab="score";go(Number(t.dataset.go));window.scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});return}
+  if(t.id==="prev"){go(hole-1);return}
+  if(t.id==="next"){go(hole+1);return}
+  if(t.id==="nextBtn"){if(hole<ev.holes)go(hole+1);else{tab="board";render()}return}
+  if(t.dataset.mode){mode=t.dataset.mode;render();return}
+  if(t.dataset.par){setPar(Number(t.dataset.par));return}
+  const par=ev.par[hole-1];
+  if(t.dataset.set){const p=t.dataset.set;if(val({id:p},hole)==null)setScore(p,par);return}
+  if(t.dataset.pm){
+    const p=t.dataset.p,v=val({id:p},hole),d=Number(t.dataset.pm);
+    if(v==null){setScore(p,par+d);return}
+    const n=v+d;
+    if(n<1){setScore(p,null);return}
+    if(n>20)return;
+    setScore(p,n);return;
+  }
+  if(t.id==="sendRes"){await send150({title:ev.title,text:resultsText()},t);return}
+});
+
+const hostClick=async e=>{
+  const c=e.target.closest("[data-copy]");
+  if(c){const ok=await copyText(c.dataset.copy);c.textContent=ok?"Copied":"Couldn't copy";if(!ok){const code=c.parentElement.querySelector("code");if(code)getSelection().selectAllChildren(code)}setTimeout(()=>c.textContent=c.dataset.label||"Copy",1800);return}
+  if(e.target.id==="share"){await send150({title:ev.title,text:ev.title+": tap in scores as we play.",url:guestUrl},e.target);return}
+  if(e.target.id==="delEv"){
+    const b=e.target;
+    if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete for everyone";return}
+    const r=await fetch(`/api/links?slug=${encodeURIComponent(slug)}`,{method:"DELETE",headers:hdr()});
+    if(r.ok){try{localStorage.removeItem("150ct-host-"+slug)}catch(err){}location.href="/golf"}else b.textContent="Couldn't delete";
+  }
+};
+$("admin").addEventListener("click",hostClick);
+
+load();
+setInterval(()=>{if(!document.hidden&&ev&&!saving&&!Object.keys(pend).length)load()},5000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&ev)load()});
+}
+</script>
+</body>
+</html>

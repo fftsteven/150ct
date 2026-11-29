@@ -1,0 +1,4 @@
+/* Golf: fairway green ground, red pin flag, yellow accent. Layout comes from /shared/app.css. */
+:root{--hero:#1f7a52;--acc:#ffd23f;--slot:#1f7a52;--under:light-dark(#c62828,#ff8a80)}
+.hero .sprite svg{filter:drop-shadow(0 6px 0 rgba(0,0,0,.25))}
+@media(max-width:600px){.hero .sprite{max-width:120px}}

@@ -16,5 +16,6 @@ import meet from "./meet/server.js";
 import gift from "./gift/server.js";
 import registry from "./registry/server.js";
 import squares from "./squares/server.js";
+import golf from "./golf/server.js";
 
-export const APPS = { potluck, meet, gift, registry, squares };
+export const APPS = { potluck, meet, gift, registry, squares, golf };
