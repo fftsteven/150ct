@@ -46,11 +46,14 @@ function people(ev,m,gone){
 function expenses(m){
   return Object.entries(m).filter(([k])=>k.startsWith("e:")).map(([k,v])=>({...v,id:k.slice(2)})).sort((a,b)=>b.at-a.at);
 }
-// Equal split in cents. Leftover cents go to the first people in the list, one each.
+// Even split in cents. Extras (e.add: { personId: cents }, like a beer) come off the top and go to that person;
+// the rest is split evenly. Leftover cents go to the first people in the list, one each.
 function shares(e,cur,order){
-  const st=step(cur),units=Math.round(e.amt/st),ids=[...e.for].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const st=step(cur),ids=[...e.for].sort((a,b)=>order.indexOf(a)-order.indexOf(b));
+  const add=Object.fromEntries(ids.map(id=>[id,Math.round(((e.add||{})[id]||0)/st)]));
+  const units=Math.max(0,Math.round(e.amt/st)-Object.values(add).reduce((a,b)=>a+b,0));
   const base=Math.floor(units/ids.length),rem=units-base*ids.length;
-  return Object.fromEntries(ids.map((id,i)=>[id,(base+(i<rem?1:0))*st]));
+  return Object.fromEntries(ids.map((id,i)=>[id,(base+(i<rem?1:0)+add[id])*st]));
 }
 // Paid minus owed for each person. Positive: they're owed money. spent: their share of real costs.
 function balances(ppl,exps,cur){

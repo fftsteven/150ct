@@ -49,7 +49,17 @@ function cleanExpense(v) {
   const pay = v.pay === true;
   if (pay && (fr.length !== 1 || fr[0] === v.by)) return null;
   const what = str(v.what, 60) || (pay ? "" : "Something");
-  return pay ? { what, amt, by: v.by, for: fr, pay } : { what, amt, by: v.by, for: fr };
+  if (pay) return { what, amt, by: v.by, for: fr, pay };
+  // Extras: what someone had on top (a beer), taken off before the even split.
+  const add = {};
+  if (v.add && typeof v.add === "object" && !Array.isArray(v.add)) {
+    for (const [id, c] of Object.entries(v.add)) {
+      const n = Math.round(Number(c));
+      if (fr.includes(id) && Number.isInteger(n) && n > 0) add[id] = n;
+    }
+  }
+  if (Object.values(add).reduce((a, b) => a + b, 0) > amt) return null;
+  return Object.keys(add).length ? { what, amt, by: v.by, for: fr, add } : { what, amt, by: v.by, for: fr };
 }
 
 export default {

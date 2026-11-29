@@ -31,12 +31,16 @@
 .ef{display:grid;gap:16px;background:var(--panel);border:2px solid var(--hero);border-radius:12px;padding:16px;margin-bottom:18px}
 .ef .f{display:grid;gap:6px}
 .ef .lab{font-weight:600;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
-.ef .lab button{all:unset;cursor:pointer;color:var(--hero);font-weight:600;font-size:14px}
+.ef .lab button{all:unset;cursor:pointer;color:light-dark(var(--hero),var(--acc));font-weight:600;font-size:14px}
 .amt{font:700 28px Silkscreen,monospace;padding:8px 12px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:42px;padding:0 14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;font:600 15px "Work Sans",sans-serif}
 .chips button[aria-pressed=true]{background:var(--hero);border-color:var(--hero);color:#fff}
 .each{color:var(--mute);font-size:14px;margin:0}
+.more{all:unset;cursor:pointer;justify-self:start;color:light-dark(var(--hero),var(--acc));font-weight:600;font-size:14px;min-height:32px;display:inline-flex;align-items:center}
+.xtra{border-top:2px dashed var(--line);padding-top:12px}
+.xr{display:grid;grid-template-columns:minmax(0,1fr) 120px;gap:10px;align-items:center;font-weight:600}
+.xr input{text-align:right}
 .acts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .acts .del{all:unset;margin-left:auto;cursor:pointer;color:var(--owe);font-weight:600;min-height:44px;display:inline-flex;align-items:center}
 .sum{display:flex;justify-content:space-between;gap:12px;margin:0 0 12px;color:var(--mute);font-size:15px}
@@ -148,7 +152,7 @@ function recompute(){
 }
 const nameOf=id=>ppl.find(p=>p.id===id)?.name||"Someone";
 const live=()=>ppl.filter(p=>!p.gone);
-const forText=e=>{const l=live();return e.for.length>=l.length&&l.every(p=>e.for.includes(p.id))?"everyone":e.for.map(nameOf).join(", ")};
+const forText=e=>{const l=live();return (e.for.length>=l.length&&l.every(p=>e.for.includes(p.id))?"everyone":e.for.map(nameOf).join(", "))+Object.entries(e.add||{}).map(([id,c])=>` · ${nameOf(id)}\u00a0+${$m(c)}`).join("")};
 
 function renderEvent(){
   document.title=ev.title;$("title").textContent=ev.title;
@@ -169,20 +173,34 @@ function render(){
   if(isHost)renderAdmin();
 }
 
-// The add / edit form. form: { id, amt, what, by, for: Set, pay }
-function blank(){const l=live();return {id:"",amt:"",what:"",by:l.some(p=>p.id===me)?me:"",for:new Set(l.map(p=>p.id))}}
+// The add / edit form. form: { id, amt, what, by, for: Set, pay, add: { personId: "8" }, extra: shown }
+function blank(){const l=live();return {id:"",amt:"",what:"",by:l.some(p=>p.id===me)?me:"",for:new Set(l.map(p=>p.id)),add:{},extra:false}}
+const addCents=()=>Object.fromEntries([...form.for].map(id=>[id,cents(form.add[id]||"")]).filter(([,c])=>c));
+function eachText(){
+  const c=cents(form.amt),n=form.for.size;if(!c||!n)return "";
+  if(n===1)return nameOf([...form.for][0])+" owes it all";
+  const add=addCents(),extra=Object.values(add).reduce((a,b)=>a+b,0);
+  if(!extra)return $m(Math.floor(c/n))+" each";
+  if(extra>c)return "Extras add up to more than "+$m(c);
+  const sh=shares({amt:c,for:[...form.for],add},cur(),ppl.map(p=>p.id));
+  return Object.entries(sh).map(([id,v])=>nameOf(id)+" "+$m(v)).join(" · ");
+}
 function formHtml(){
-  const f=form,l=live(),c=cents(f.amt),n=f.for.size;
-  const each=c&&n?(n===1?`${esc(nameOf([...f.for][0]))} owes it all`:`${$m(Math.floor(c/n))} each`):"";
+  const f=form,l=live(),n=f.for.size;
+  const each=esc(eachText());
+  const extras=f.pay||n<2?"":f.extra
+    ?`<div class="f xtra"><span class="lab">Extras <button type="button" id="noExtra">Remove</button></span><p class="each">What someone had on top, like a drink. The rest is split evenly.</p>${l.filter(p=>f.for.has(p.id)).map(p=>`<label class="xr"><span>${esc(p.name)}</span><input data-add="${p.id}" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(f.add[p.id]||"")}" aria-label="${esc(p.name)} extra"></label>`).join("")}</div>`
+    :`<button type="button" class="more" id="extra">Someone had extra?</button>`;
   return `<form class="ef" id="ef" novalidate>
     <div class="f"><label for="amt" class="lab">How much</label><input class="amt" id="amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="${esc(f.amt)}"></div>
     <div class="f"><label for="what" class="lab">For what</label><input id="what" maxlength="60" placeholder="Groceries" value="${esc(f.what)}"></div>
     <div class="f"><span class="lab">Who paid</span><div class="chips" role="group" aria-label="Who paid">${l.map(p=>`<button type="button" data-by="${p.id}" aria-pressed="${f.by===p.id}">${esc(p.name)}</button>`).join("")}</div></div>
     <div class="f"><span class="lab">Split between <button type="button" id="allFor">${n===l.length?"Clear":"Everyone"}</button></span><div class="chips" role="group" aria-label="Split between">${l.map(p=>`<button type="button" data-for="${p.id}" aria-pressed="${f.for.has(p.id)}">${esc(p.name)}</button>`).join("")}</div><p class="each" id="each">${each}</p></div>
+    ${extras}
     <div class="acts"><button class="btn" type="submit">${f.id?"Save":"Add it"}</button><button class="btn ghost" type="button" id="cancel">Cancel</button>${f.id?`<button class="del" type="button" id="delE">Delete</button>`:""}</div>
   </form>`;
 }
-function readForm(){if(!form||!$("amt"))return;form.amt=$("amt").value;form.what=$("what").value}
+function readForm(){if(!form||!$("amt"))return;form.amt=$("amt").value;form.what=$("what").value;document.querySelectorAll("[data-add]").forEach(i=>form.add[i.dataset.add]=i.value)}
 
 function renderExp(){
   if(form){readForm()}
@@ -280,10 +298,12 @@ $("main").addEventListener("click",e=>{
   if(t.dataset.tab){readForm();tab=t.dataset.tab;render();return}
   // Expenses
   if(t.id==="addE"){form=blank();render();$("amt").focus();return}
-  if(t.dataset.e){const x=exps.find(z=>z.id===t.dataset.e);if(!x)return;form={id:x.id,amt:plain(x.amt,cur()),what:x.what||"",by:x.by,for:new Set(x.for),pay:!!x.pay};render();window.scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});return}
+  if(t.dataset.e){const x=exps.find(z=>z.id===t.dataset.e);if(!x)return;form={id:x.id,amt:plain(x.amt,cur()),what:x.what||"",by:x.by,for:new Set(x.for),pay:!!x.pay,add:Object.fromEntries(Object.entries(x.add||{}).map(([id,c])=>[id,plain(c,cur())])),extra:!!x.add};render();window.scrollTo({top:$("main").offsetTop-10,behavior:"smooth"});return}
   if(t.dataset.by){readForm();form.by=t.dataset.by;if(!form.id&&!me)setMe(form.by);render();return}
   if(t.dataset.for){readForm();const id=t.dataset.for;form.for.has(id)?form.for.delete(id):form.for.add(id);render();return}
   if(t.id==="allFor"){readForm();form.for=form.for.size===live().length?new Set():new Set(live().map(p=>p.id));render();return}
+  if(t.id==="extra"){readForm();form.extra=true;render();document.querySelector("[data-add]")?.focus();return}
+  if(t.id==="noExtra"){readForm();form.extra=false;form.add={};render();return}
   if(t.id==="cancel"){form=null;render();return}
   if(t.id==="delE"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent="Tap again to delete";return}put("e:"+form.id,null);form=null;render();return}
   // Settle up
@@ -301,9 +321,8 @@ $("main").addEventListener("click",e=>{
 });
 
 $("main").addEventListener("input",e=>{
-  if(e.target.id!=="amt"||!form)return;
-  form.amt=e.target.value;const c=cents(form.amt),n=form.for.size;
-  $("each").textContent=c&&n?(n===1?nameOf([...form.for][0])+" owes it all":$m(Math.floor(c/n))+" each"):"";
+  if(!form||!(e.target.id==="amt"||e.target.dataset.add))return;
+  readForm();$("each").textContent=eachText();
 });
 
 $("main").addEventListener("submit",e=>{
@@ -314,7 +333,9 @@ $("main").addEventListener("submit",e=>{
     if(!c){status("Add an amount.");$("amt").focus();return}
     if(!form.by){status("Pick who paid.");return}
     if(!form.for.size){status("Pick who it's for.");return}
-    const x=form.pay?{what:form.what.trim(),amt:c,by:form.by,for:[...form.for].slice(0,1),pay:true}:{what:form.what.trim()||"Something",amt:c,by:form.by,for:[...form.for]};
+    const add=form.extra?addCents():{};
+    if(Object.values(add).reduce((a,b)=>a+b,0)>c){status("Extras add up to more than the total.");return}
+    const x=form.pay?{what:form.what.trim(),amt:c,by:form.by,for:[...form.for].slice(0,1),pay:true}:{what:form.what.trim()||"Something",amt:c,by:form.by,for:[...form.for],...(Object.keys(add).length?{add}:{})};
     put("e:"+(form.id||newId()),x);form=null;status("");render();return;
   }
   if(e.target.id==="pf"){

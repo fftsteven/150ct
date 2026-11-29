@@ -90,3 +90,14 @@ test("pay links: dollars only, amount filled in", () => {
   assert.equal(S.money(120050, "USD"), "$1,200.50");
   assert.equal(S.money(120000, "KRW"), "₩1,200");
 });
+
+test("extras: come off the top, rest split evenly, can't exceed the total", async () => {
+  const order = ["p1", "p2", "p3"];
+  assert.deepEqual(S.shares({ amt: 6800, for: order, add: { p2: 800 } }, "USD", order), { p1: 2000, p2: 2800, p3: 2000 });
+  assert.deepEqual(S.shares({ amt: 1000, for: order, add: { p1: 100, p2: 200 } }, "USD", order), { p1: 334, p2: 433, p3: 233 });
+  const { slug } = await make({ people: ["Ana", "Bo", "Cy"] });
+  assert.equal((await send(slug, A, { "e:x": { amt: 500, by: "p1", for: ["p1", "p2"], add: { p2: 600 } } })).status, 400);
+  await send(slug, A, { "e:x": { what: "Bar", amt: 6800, by: "p1", for: ["p1", "p2", "p3"], add: { p2: 800, p9: 100, p3: 0 } } });
+  const { m } = await tab(slug);
+  assert.deepEqual(m["e:x"].add, { p2: 800 });
+});
