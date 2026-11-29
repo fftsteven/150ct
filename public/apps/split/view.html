@@ -233,7 +233,7 @@ function renderOwe(){
     }).join("")+`</div>`;
     if(cur()==="USD"&&!ppl.some(p=>p.venmo||p.cash))h+=`<p class="hint" style="margin-top:10px">Add a Venmo or Cash App name on the People tab to get a pay button with the amount filled in.</p>`;
   }
-  h+=`<button class="btn ghost send2" id="sendRes" type="button">Send who owes who</button>`;
+  h+=`<p class="mk">150ct.com</p><button class="btn ghost send2" id="sendRes" type="button">Send who owes who</button>`;
   $("owe").innerHTML=h;
   $("owe").dataset.tr=JSON.stringify(tr);
 }
