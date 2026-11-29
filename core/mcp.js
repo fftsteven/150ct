@@ -126,7 +126,7 @@ const TOOLS = [
           items: {
             type: "object",
             properties: {
-              name: { type: "string", maxLength: 80 },
+              name: { type: "string", maxLength: 80, description: "What the gift is, like \"Blue stand mixer\"" },
               url: { type: "string", description: "Store link (optional)" },
               price: { type: "string", maxLength: 20, description: "Optional" },
               note: { type: "string", maxLength: 140, description: "Size, color and so on (optional)" },
@@ -213,7 +213,7 @@ const TOOLS = [
       properties: {
         ingredient: { type: "string", enum: Object.keys(GRAMS), description: Object.entries(GRAMS).map(([k, [n]]) => `${k}: ${n}`).join(", ") },
         amount: { type: "number", exclusiveMinimum: 0, maximum: 1000, description: "How many, like 0.5 or 2" },
-        unit: { type: "string", enum: Object.keys(PER_CUP) },
+        unit: { type: "string", enum: Object.keys(PER_CUP), description: "US measure: " + Object.keys(PER_CUP).join(", ") },
       },
       required: ["ingredient", "amount", "unit"],
     },
