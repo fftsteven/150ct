@@ -25,6 +25,7 @@
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="stylesheet" href="/apps/split/style.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/apps/split/lib.js"></script>
 <style>
 .form{display:grid;gap:22px;max-width:560px}
@@ -133,7 +134,16 @@ $("form").addEventListener("submit",async e=>{
 });
 
 async function init(){
-  if(!editSlug)return;
+  if(!editSlug){
+    // Prefill link: /split?title=…&people=…&cur=EUR. The host still taps Make the tab.
+    const pre=window.Prefill.read("split",location.search,CUR.map(c=>c[0]));
+    if(!pre)return;
+    if(pre.title)$("title").value=pre.title;
+    if(pre.date)$("date").value=pre.date;
+    if(pre.cur)$("cur").value=pre.cur;
+    if(pre.people){people=pre.people.map(name=>({name}));while(people.length<2)people.push({});drawPeople()}
+    return;
+  }
   $("heading").hidden=false;
   $("heading").innerHTML=`Edit <a href="/split/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
   $("submit").textContent="Save";

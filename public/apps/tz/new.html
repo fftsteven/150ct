@@ -24,6 +24,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/shared/app.css">
 <link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/prefill.js"></script>
 <script src="/shared/shelf.js"></script>
 <script src="/shared/send.js"></script>
 <script src="/shared/places.js"></script>
@@ -152,6 +153,13 @@ if(q.get("p")){
   fromLink=true;
   people=q.get("p").split("|").slice(0,MAX).map(s=>{const[n,c,z]=s.split("~");return cleanP({n,c,z})}).filter(p=>p.c||p.z);
   const t=Date.parse(q.get("t")||"");if(isFinite(t))pick=t;
+}else if(window.Prefill.read("tz",q)){
+  // Prefill link: /tz?cities=Los Angeles,Seoul&names=Steven,Jin&date=…  Shown like a shared link, so it doesn't replace the cities saved on this device.
+  const pre=window.Prefill.read("tz",q);
+  fromLink=!!pre.people;
+  if(pre.people)people=pre.people.map(p=>cleanP({n:p.n,c:p.c}));
+  if(pre.date)q.set("d",pre.date);
+  if(!pre.people){const saved=ls.get();if(saved&&Array.isArray(saved.people))people=saved.people.slice(0,MAX).map(cleanP)}
 }else{
   const saved=ls.get();
   if(saved&&Array.isArray(saved.people))people=saved.people.slice(0,MAX).map(cleanP);
