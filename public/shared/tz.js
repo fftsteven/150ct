@@ -44,11 +44,59 @@ const ALIAS={
 };
 const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[._]/g," ").replace(/\s+/g," ").trim();
 const CITY={};for(const z of ZONES){const k=norm(z.z.split("/").pop());if(!CITY[k])CITY[k]=z.z}
+// Time zones by name, for typing "PST" or "Pacific" in the city box. Each maps to a real zone,
+// so daylight saving still applies (PST and PDT are both Los Angeles). [label, zone, words...]
+const NAMED=[
+  ["Pacific Time",LA,"pacific","pt","pst","pdt"],["Mountain Time",DEN,"mountain","mt","mst","mdt"],
+  ["Arizona Time","America/Phoenix","arizona"],["Central Time",CHI,"central","ct","cst","cdt"],
+  ["Eastern Time",NY,"eastern","et","est","edt"],["Atlantic Time","America/Halifax","atlantic","ast","adt"],
+  ["Newfoundland Time","America/St_Johns","newfoundland","nst","ndt"],
+  ["Alaska Time","America/Anchorage","alaska","akst","akdt"],["Hawaii Time","Pacific/Honolulu","hawaii","hst"],
+  ["UTC","UTC","utc","gmt","zulu","coordinated universal"],["UK Time","Europe/London","uk","british","bst"],
+  ["Western European Time","Europe/Lisbon","western european","wet","west"],
+  ["Central European Time","Europe/Paris","central european","cet","cest"],
+  ["Eastern European Time","Europe/Athens","eastern european","eet","eest"],
+  ["Moscow Time","Europe/Moscow","moscow","msk"],["Gulf Time","Asia/Dubai","gulf","gst"],
+  ["Pakistan Time","Asia/Karachi","pakistan","pkt"],["India Time","Asia/Kolkata","india","ist"],
+  ["Indochina Time","Asia/Bangkok","indochina","ict"],["Western Indonesia Time","Asia/Jakarta","western indonesia","wib"],
+  ["China Time","Asia/Shanghai","china","chinese"],["Hong Kong Time","Asia/Hong_Kong","hkt"],["Singapore Time","Asia/Singapore","sgt"],
+  ["Philippine Time","Asia/Manila","philippine","pht"],["Japan Time","Asia/Tokyo","japan","jst"],["Korea Time","Asia/Seoul","korea","korean","kst"],
+  ["Australian Western Time","Australia/Perth","australian western","awst"],
+  ["Australian Central Time","Australia/Adelaide","australian central","acst","acdt"],
+  ["Australian Eastern Time","Australia/Sydney","australian eastern","aest","aedt"],
+  ["New Zealand Time","Pacific/Auckland","new zealand","nzst","nzdt"],
+  ["Brasilia Time","America/Sao_Paulo","brasilia","brt"],["Argentina Time","America/Argentina/Buenos_Aires","argentina","art"],
+];
+const LABEL={};for(const[l,z]of NAMED)LABEL[l]=z;
+// "UTC+9", "GMT-5", "UTC+5:30" -> a fixed offset. Half hours map to the zone that uses them.
+const HALF={"5:30":"Asia/Kolkata","5:45":"Asia/Kathmandu","3:30":"Asia/Tehran","9:30":"Australia/Darwin","-3:30":"America/St_Johns","6:30":"Asia/Yangon","4:30":"Asia/Kabul","10:30":"Australia/Lord_Howe"};
+function utcOffset(t){
+  const m=/^(?:utc|gmt)\s*([+-])\s*(\d{1,2})(?::?(\d{2}))?$/.exec(norm(t).replace(/ /g,""));
+  if(!m)return null;
+  const h=+m[2],mi=+(m[3]||0);if(h>14||(mi&&mi!==30&&mi!==45))return null;
+  const label="UTC"+m[1]+h+(mi?":"+String(mi).padStart(2,"0"):"");
+  if(mi){const z=HALF[(m[1]==="-"?"-":"")+h+":"+m[3]];return z?{label,z}:null}
+  return {label,z:h===0?"UTC":"Etc/GMT"+(m[1]==="+"?"-":"+")+h}; // Etc signs are reversed
+}
+// Time zones that match what's typed, for the suggestion list. [{name, area, zone}]
+function zoneMatches(t){
+  const q=norm(t).replace(/ time$/,"");if(q.length<2)return [];
+  const off=utcOffset(t);if(off)return [{name:off.label,area:"Time zone",zone:off.z}];
+  const out=[];
+  for(const[l,z,...w]of NAMED){
+    const hit=w.some(x=>x.length<=4?x===q:x.startsWith(q))||norm(l).startsWith(q);
+    if(hit)out.push({name:l,area:"Time zone",zone:z});
+  }
+  return out.slice(0,3);
+}
+const isZoneName=s=>!!LABEL[s]||!!utcOffset(s||"")||NAMED.some(([l,z,...w])=>w.some(x=>x.length<=4&&x===norm(s)));
 const valid=z=>{try{new Intl.DateTimeFormat("en-US",{timeZone:z});return true}catch(e){return false}};
 // "Tokyo", "Seoul, South Korea", "NYC", "Asia/Tokyo" -> zone, or "" if unsure.
 function fromText(t){
   const raw=String(t||"").trim();if(!raw)return "";
   if(/^[A-Za-z]+\/[A-Za-z0-9_+\-/]+$/.test(raw)&&valid(raw))return raw;
+  if(LABEL[raw])return LABEL[raw];
+  const off=utcOffset(raw);if(off)return off.z;
   const full=norm(raw),first=norm(raw.split(",")[0]);
   return ALIAS[full]||CITY[full]||ALIAS[first]||CITY[first]||"";
 }
@@ -77,5 +125,5 @@ function hours(z,day){
   for(let t=at(z,day,0,0);dayOf(z,t)===day&&out.length<26;t+=36e5)out.push(t);
   return out;
 }
-globalThis.TZ={ZONES,guess,fromText,label,wall,offset,at,dayOf,clock,awake,hours,AWAKE,valid,norm};
+globalThis.TZ={ZONES,zoneMatches,isZoneName,guess,fromText,label,wall,offset,at,dayOf,clock,awake,hours,AWAKE,valid,norm};
 })();
