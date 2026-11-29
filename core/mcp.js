@@ -14,7 +14,7 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INFO = { name: "150ct", title: "150ct", version: "1.1.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
-  "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
+  "Secret Santa name draws, gift registries, football squares grids, golf scorecards, shared expense tabs for trips and dinners, and video drops that collect short video answers from guests. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
   "Each create tool returns a guest link to send to the group and a host link that only the user should keep (it lets them edit). " +
   "Guests open the link in any browser and make their own choices there.";
 
@@ -203,6 +203,23 @@ const TOOLS = [
     },
     app: "split",
     data: (a) => ({ ...pick(a, "title", "date"), cur: a.currency, people: list(a.people) }),
+  },
+  {
+    name: "create_video_drop",
+    title: "Make a video drop",
+    description: "Make a video guestbook link with one question, like \"Best advice for the couple?\" or \"Favorite memory with Dana?\". Guests open it in their phone's browser and record a short answer (up to 30 seconds) or add a photo or video; the host sees every clip and saves them all. Use for weddings, birthdays, retirements, send-offs and surprise video montages. This tool only sets up the question; guests record on the link, and nothing is recorded here.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        question: { type: "string", maxLength: 140, description: "The one question guests answer on camera, in the user's words" },
+        title: { type: "string", maxLength: 80, description: "The event or person it's for, like \"Dana's 40th\" (optional)" },
+        date: { ...DATE, description: "Day of the event, YYYY-MM-DD (optional, defaults to today)" },
+        showToGuests: { type: "boolean", description: "Let everyone with the link watch all the clips (default false: only the host sees them)" },
+      },
+      required: ["question"],
+    },
+    app: "drop",
+    data: (a) => ({ ...pick(a, "title", "date"), q: a.question, show: a.showToGuests === true }),
   },
   {
     name: "cups_to_grams",

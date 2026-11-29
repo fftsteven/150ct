@@ -9,6 +9,7 @@
 // DELETE /api/responses?slug=&id=                    host only (gift: &k=<name key>)
 // GET    /api/unfurl?u=<google maps link>  -> { name }
 // GET    /api/places?q=|id=&s=             Google Places search (see core/places.js)
+// GET|POST /api/drop?slug=                 Video drop uploads (see core/drop.js)
 // POST   /api/mcp  (public at /mcp)        MCP server for AI apps (see core/mcp.js)
 //
 // Host key travels in the x-host-key header.
@@ -19,6 +20,7 @@ import { limited } from "./ratelimit.js";
 import { unfurl, isMapsUrl } from "./unfurl.js";
 import { placesKey, autocomplete, details } from "./places.js";
 import { mcp } from "./mcp.js";
+import { drop, dropFiles } from "./drop.js";
 import {
   loadLink, isHostOf, createLink, updateLink, deleteLink, loadResponses, saveResponse,
   removeResponse, publicLink, maskResponses, RESPONDER_RE,
@@ -72,7 +74,12 @@ async function links(request, q, hostKey) {
     const prev = await loadLink(slug);
     if (!prev) return json(404, { error: GONE });
     if (!(await isHostOf(prev, hostKey))) return json(403, { error: "That host link isn't valid." });
-    if (request.method === "DELETE") { await deleteLink(slug); return json(200, { ok: true }); }
+    if (request.method === "DELETE") {
+      const files = prev.type === "drop" ? await loadResponses(slug) : null;
+      await deleteLink(slug);
+      if (files) await dropFiles(slug, files);
+      return json(200, { ok: true });
+    }
     const app = APPS[prev.type];
     const [data, err] = app.clean((await body(request)).data || {}, prev.data);
     if (err) return json(400, { error: err });
@@ -145,6 +152,7 @@ export async function handle(request) {
     if (url.pathname === "/api/unfurl") return await unfurlRoute(request, url.searchParams);
     if (url.pathname === "/api/places") return await placesRoute(request, url.searchParams);
     if (url.pathname === "/api/mcp") return await mcp(request);
+    if (url.pathname === "/api/drop") return await drop(request, url.searchParams, hostKey);
     return json(404, { error: "Not found" });
   } catch (e) {
     console.error(e);

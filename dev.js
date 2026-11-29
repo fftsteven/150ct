@@ -10,6 +10,12 @@ if (!process.env.KV_REST_API_URL && !process.env.UPSTASH_REDIS_REST_URL) {
   globalThis.__MOCK_REDIS = mockRedis();
   console.log("Using in-memory Redis");
 }
+// Video drop uploads: an in-memory bucket served at /__blob/ unless real storage is configured.
+let devBlob = null;
+if (!process.env.S3_BUCKET) {
+  const { mockBlob } = await import("./test/mock-blob.js");
+  devBlob = globalThis.__MOCK_BLOB = mockBlob(`http://localhost:${process.env.PORT || 3000}/__blob/`);
+}
 const { handle } = await import("./core/handler.js");
 const { page } = await import("./core/page.js");
 
@@ -34,6 +40,17 @@ http.createServer(async (req, res) => {
   const url = new URL(req.url, "http://localhost");
   const chunks = [];
   for await (const c of req) chunks.push(c);
+  if (devBlob && url.pathname.startsWith("/__blob/")) {
+    const key = decodeURIComponent(url.pathname.slice(8));
+    const cors = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, PUT, HEAD", "access-control-allow-headers": "content-type" };
+    if (req.method === "OPTIONS") { res.writeHead(204, cors); return res.end(); }
+    if (req.method === "PUT") { devBlob.put(key, Buffer.concat(chunks), req.headers["content-type"] || ""); res.writeHead(200, cors); return res.end(); }
+    const f = devBlob.files.get(key);
+    if (!f) { res.writeHead(404, cors); return res.end(); }
+    const dl = url.searchParams.get("dl");
+    res.writeHead(200, { ...cors, "content-type": f.type || "application/octet-stream", "content-length": f.size, ...(dl ? { "content-disposition": `attachment; filename="${dl.replace(/[^\x20-\x7e]|"/g, "")}"` } : {}) });
+    return res.end(req.method === "HEAD" ? undefined : f.data);
+  }
   if (url.pathname.startsWith("/api/")) {
     const request = new Request(url, {
       method: req.method,

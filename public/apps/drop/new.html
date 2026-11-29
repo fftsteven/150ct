@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free video guestbook: ask one question, collect everyone's clips · 150ct</title>
+<meta name="description" content="Ask your guests one question and send a link. Everyone records a short video answer or adds a photo in their browser, and you get every clip back to save. No app, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Video drop">
+<meta property="og:description" content="Ask one question, send one link. Everyone records a short answer and you get every clip back. Free, no app.">
+<meta property="og:image" content="https://150ct.com/shared/og-drop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://150ct.com/drop">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Video drop on 150ct">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Video drop">
+<meta name="twitter:description" content="Ask one question, send one link. Everyone records a short answer and you get every clip back. Free, no app.">
+<meta name="twitter:image" content="https://150ct.com/shared/og-drop.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="stylesheet" href="/apps/drop/style.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/apps/drop/lib.js"></script>
+<style>
+.form{display:grid;gap:22px;max-width:560px}
+.f{display:grid;gap:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -2px;padding:0 2px 2px}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;min-height:36px;padding:0 12px;border:1.5px solid var(--line);background:var(--panel);color:var(--mute);border-radius:999px;font:500 14px "Work Sans",sans-serif}
+.chips button:hover{color:var(--ink);border-color:var(--ink)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;cursor:pointer}
+.check input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--hero)}
+.check span{display:grid}
+.check small{color:var(--mute);font-weight:400;font-size:14px}
+@media(max-width:600px){.two{grid-template-columns:1fr}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="canonical" href="https://150ct.com/drop">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Video drop by 150ct", "url": "https://150ct.com/drop", "description": "Free video guestbook for parties, weddings, birthdays and send-offs. The host asks one question and sends a link. Guests record a short video answer or add a photo in their phone's browser, and the host gets every clip back to save. No app or accounts.", "applicationCategory": "MultimediaApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript and a camera to record", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["One question, one link", "Guests record up to 30 seconds in the browser with the question on screen", "Or add a photo or video from the camera roll", "Host sees every clip and saves them all at once", "Optional: let guests watch everyone's clips", "No app, no accounts", "Clips delete themselves 30 days after they're added"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/", "publisher": {"@id": "https://150ct.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I collect video messages from guests without an app?", "acceptedAnswer": {"@type": "Answer", "text": "Make a video drop at 150ct.com/drop with one question, like \"Best advice for the couple?\", and send the link. Guests open it in their phone's browser, see the question and record a short answer. You get every clip on your host link and can save them all at once."}}, {"@type": "Question", "name": "Do guests need an account or an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. Guests tap the link, allow the camera and record. They can also add a photo or video they already took."}}, {"@type": "Question", "name": "How long can a clip be?", "acceptedAnswer": {"@type": "Answer", "text": "Recording stops at 30 seconds. Videos added from the camera roll can be up to 100 MB. A drop holds 50 clips, up to 10 from each person."}}, {"@type": "Question", "name": "Who can see the clips?", "acceptedAnswer": {"@type": "Answer", "text": "Only the host, unless the host turns on letting everyone watch. Each guest can always see and remove their own clips."}}, {"@type": "Question", "name": "How do I get the videos?", "acceptedAnswer": {"@type": "Answer", "text": "Open your host link and tap Save all. On a phone it opens the share sheet so you can save them to Photos. On a computer it downloads one zip file. You can also save clips one at a time."}}, {"@type": "Question", "name": "How long are the clips kept?", "acceptedAnswer": {"@type": "Answer", "text": "Each clip deletes itself 30 days after it was added. Deleting the drop deletes every clip right away. Save the ones you want before then."}}]}]}</script>
+<style>
+.qs{padding-top:0}
+.qs details{max-width:640px}
+.qs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 14px Silkscreen,monospace;color:var(--mute)}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"+";font:700 18px Silkscreen,monospace}
+.qs details[open] summary::after{content:"\2212"}
+.qs h3{font:600 16px/1.4 "Work Sans",sans-serif;margin:18px 0 4px}
+.qs p{margin:0;color:var(--mute);font-size:15px}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Video drop</h1>
+      <div class="det"><div><span>Ask one question. Everyone records a short answer from the link, and you get every clip back.</span></div></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Video camera"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap">
+    <form class="form" id="form" novalidate>
+      <h2 id="heading" hidden></h2>
+      <div class="f">
+        <label for="q">Your question</label>
+        <input id="q" maxlength="140" placeholder="Best advice for the couple?" autocomplete="off">
+        <div class="chips" id="chips"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="title">Event <span class="hint">optional</span></label><input id="title" maxlength="80" placeholder="Sam and Jo's wedding"></div>
+        <div class="f"><label for="date">Date</label><input id="date" type="date"></div>
+      </div>
+      <label class="check"><input type="checkbox" id="show"><span>Everyone can watch all the clips<small>Off: only you see them. Guests always see their own.</small></span></label>
+      <div class="linkrow"><button class="btn" id="submit" type="submit">Make the link</button><span class="status" id="status" aria-live="polite" style="margin:0"></span></div>
+    </form>
+  </div>
+</main>
+<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How do I collect video messages from guests without an app?</h3><p>Make a video drop here with one question, like &quot;Best advice for the couple?&quot;, and send the link. Guests open it in their phone&#x27;s browser, see the question and record a short answer. You get every clip on your host link and can save them all at once.</p><h3>Do guests need an account or an app?</h3><p>No. It&#x27;s a web page. Guests tap the link, allow the camera and record. They can also add a photo or video they already took.</p><h3>How long can a clip be?</h3><p>Recording stops at 30 seconds. Videos added from the camera roll can be up to 100 MB. A drop holds 50 clips, up to 10 from each person.</p><h3>Who can see the clips?</h3><p>Only the host, unless the host turns on letting everyone watch. Each guest can always see and remove their own clips.</p><h3>How do I get the videos?</h3><p>Open your host link and tap Save all. On a phone it opens the share sheet so you can save them to Photos. On a computer it downloads one zip file. You can also save clips one at a time.</p><h3>How long are the clips kept?</h3><p>Each clip deletes itself 30 days after it was added. Deleting the drop deletes every clip right away. Save the ones you want before then.</p></details></div></section>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, clips delete themselves after 30 days.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></div></footer>
+
+<script>
+{
+const {cam,esc}=window.D;
+const $=id=>document.getElementById(id);
+const editSlug=new URLSearchParams(location.search).get("edit")||"";
+let hostKey="";
+try{hostKey=editSlug?localStorage.getItem("150ct-host-"+editSlug)||"":""}catch(e){}
+$("sprite").innerHTML=cam();
+const d=new Date();$("date").value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const IDEAS=["Best advice for the couple?","Favorite memory with them?","What's your toast?","What should they do next year?"];
+$("chips").innerHTML=IDEAS.map(t=>`<button type="button">${esc(t)}</button>`).join("");
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$("q").value=b.textContent;$("q").focus()});
+
+$("form").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const st=t=>$("status").textContent=t;
+  if(!$("q").value.trim()){st("Write a question first.");$("q").focus();return}
+  const payload={q:$("q").value,title:$("title").value,date:$("date").value,show:$("show").checked};
+  $("submit").disabled=true;st("Saving…");
+  try{
+    const r=await fetch("/api/links"+(editSlug?"?slug="+encodeURIComponent(editSlug):""),{method:editSlug?"PUT":"POST",headers:{"content-type":"application/json",...(hostKey?{"x-host-key":hostKey}:{})},body:JSON.stringify(editSlug?{data:payload}:{type:"drop",data:payload})});
+    const j=await r.json();
+    if(!r.ok)throw new Error(j.error||"Couldn't save.");
+    if(editSlug){location.href="/drop/"+editSlug;return}
+    try{localStorage.setItem("150ct-host-"+j.slug,j.hostKey)}catch(err){}
+    location.href="/drop/"+j.slug+"#host="+j.hostKey;
+  }catch(err){st(err.message||"Couldn't save. Try again.");$("submit").disabled=false}
+});
+
+async function init(){
+  if(!editSlug)return;
+  $("heading").hidden=false;
+  $("heading").innerHTML=`Edit <a href="/drop/${encodeURIComponent(editSlug)}" style="font:600 15px 'Work Sans',sans-serif;margin-left:10px">Back</a>`;
+  $("submit").textContent="Save";
+  try{
+    const r=await fetch("/api/links?slug="+encodeURIComponent(editSlug),{headers:hostKey?{"x-host-key":hostKey}:{}});
+    const j=await r.json();
+    if(!r.ok||!j.isHost)throw 0;
+    const ev=j.link.data;
+    $("q").value=ev.q;$("title").value=ev.title||"";$("date").value=ev.date||"";$("show").checked=!!ev.show;
+  }catch(e){$("status").textContent="Only the host can edit this.";$("submit").disabled=true}
+}
+init();
+}
+</script>
+</body>
+</html>

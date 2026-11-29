@@ -28,7 +28,7 @@ test("handshake and tool list", async () => {
   assert.equal(r.headers.get("access-control-allow-origin"), "*");
   assert.equal((await rpc(null, null, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
   const tools = (await rpc("tools/list", {})).j.result.tools;
-  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "create_expense_split", "cups_to_grams"]);
+  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "create_expense_split", "create_video_drop", "cups_to_grams"]);
   for (const t of tools) assert.ok(t.title && t.annotations.title === t.title && t.inputSchema.type === "object", t.name);
   assert.equal((await rpc("nope", {})).j.error.code, -32601);
   assert.equal((await handle(new Request("http://x/api/mcp"))).status, 405);
@@ -104,4 +104,14 @@ test("expense split: people and currency, no expenses", async () => {
   assert.equal(j.link.data.cur, "EUR");
   assert.deepEqual(j.responses, {});
   assert.ok((await call("create_expense_split", { people: ["Solo"] })).isError);
+});
+
+test("video drop: question, private by default, no clips", async () => {
+  const out = await call("create_video_drop", { question: "Favorite Dana story?", title: "Dana's 40th" });
+  assert.match(out.structuredContent.guestLink, /^https:\/\/150ct\.com\/drop\/[a-z0-9]{8}$/);
+  const j = await get("/api/links?slug=" + slugOf(out.structuredContent.guestLink));
+  assert.equal(j.link.data.q, "Favorite Dana story?");
+  assert.equal(j.link.data.title, "Dana's 40th");
+  assert.equal(j.link.data.show, false);
+  assert.ok((await call("create_video_drop", { title: "No question" })).isError);
 });

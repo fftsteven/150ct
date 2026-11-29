@@ -63,6 +63,14 @@
       "destination": "/api/page?app=split&slug=:slug"
     },
     {
+      "source": "/drop",
+      "destination": "/apps/drop/new"
+    },
+    {
+      "source": "/drop/:slug",
+      "destination": "/api/page?app=drop&slug=:slug"
+    },
+    {
       "source": "/mcp",
       "destination": "/api/mcp"
     },
