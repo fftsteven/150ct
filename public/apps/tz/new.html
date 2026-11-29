@@ -179,7 +179,7 @@ const shareUrl=()=>location.origin+"/tz?"+new URLSearchParams({p:enc(),t:iso(pic
 function drawPeople(focus){
   $("people").innerHTML=people.map((p,i)=>`<div class="pr" data-i="${i}">
     <input class="nm" maxlength="24" placeholder="${i===0?"You":"Name"}" value="${esc(p.n)}" aria-label="Name ${i+1}">
-    <div><input class="ct" id="c${i}" maxlength="60" placeholder="City or time zone" value="${esc(p.c)}" aria-label="City ${i+1}"><small id="h${i}"></small></div>
+    <div><input class="ct" id="c${i}" maxlength="60" placeholder="City or PST" value="${esc(p.c)}" aria-label="City ${i+1}"><small id="h${i}"></small></div>
     <button class="x" type="button" data-rm="${i}" aria-label="Remove ${i+1}">×</button></div>`).join("");
   people.forEach((p,i)=>{
     placeSearch($("c"+i),{city:true,extra:T.zoneMatches,onPick(text,place){
