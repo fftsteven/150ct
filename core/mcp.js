@@ -14,7 +14,7 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INFO = { name: "150ct", title: "150ct", version: "1.0.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
-  "Secret Santa name draws, gift registries and football squares grids. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
+  "Secret Santa name draws, gift registries, football squares grids and golf scorecards. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
   "Each create tool returns a guest link to send to the group and a host link that only the user should keep (it lets them edit). " +
   "Guests open the link in any browser and make their own choices there.";
 
@@ -163,6 +163,29 @@ const TOOLS = [
     },
     app: "squares",
     data: (a) => ({ ...pick(a, "title", "cost", "date"), top: a.topTeam, side: a.sideTeam }),
+  },
+  {
+    name: "create_golf_scorecard",
+    title: "Make a shared golf scorecard",
+    description: "Make one golf scorecard for a group round. Anyone with the link taps in scores hole by hole and everyone sees the same card and a live leaderboard to par. Optional handicaps for net scores and optional skins. This tool doesn't enter any scores, and 150ct never handles money.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        players: { type: "array", minItems: 1, maxItems: 24, items: { type: "string", maxLength: 24 }, description: "Player names" },
+        course: { type: "string", maxLength: 120, description: "Course name (optional)" },
+        date: { ...DATE, description: "Day of the round, YYYY-MM-DD (optional, defaults to today)" },
+        holes: { type: "integer", enum: [9, 18], description: "9 or 18 (default 18)" },
+        par: { type: "array", items: { type: "integer", minimum: 3, maximum: 6 }, maxItems: 18, description: "Par for each hole in order (optional, defaults to 4 for every hole). Only use pars the user gave." },
+        handicaps: { type: "array", items: { type: "integer", minimum: -10, maximum: 54 }, maxItems: 24, description: "Handicap for each player, same order as players (optional, only if the user gave them)" },
+        skins: { type: "boolean", description: "Count skins (optional)" },
+      },
+      required: ["players"],
+    },
+    app: "golf",
+    data: (a) => ({
+      ...pick(a, "course", "date", "holes", "par"), skins: a.skins === true,
+      players: list(a.players).map((n, i) => ({ name: n, hcp: list(a.handicaps)[i] ?? null })),
+    }),
   },
   {
     name: "cups_to_grams",

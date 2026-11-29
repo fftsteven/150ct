@@ -1,0 +1,84 @@
+// Golf: one shared scorecard for a round. The host sets the course, players and par for each hole,
+// then sends one link. Anyone with the link can tap in scores for anyone, hole by hole, and everyone
+// sees the same card and leaderboard. Last write wins per box.
+//
+// data  { title, course, date, holes: 9 | 18, par: [3..6] x holes, players: [{ id, name, hcp }],
+//         skins, np }   hcp: handicap strokes or null. np: next player number, so ids never repeat.
+// row   { s: { "<playerId>:<hole>": [strokes | null, at] } }   the boxes this browser last set.
+//       A page merges every row and the newest `at` for each box wins. null clears a box.
+import { str } from "../../core/util.js";
+
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_PLAYERS = 24;
+const KEY_RE = /^(p\d{1,3}):(\d{1,2})$/;
+
+const today = () => new Date().toISOString().slice(0, 10);
+const intIn = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
+
+function cleanPlayers(raw, prev) {
+  const known = new Set((prev?.players || []).map((p) => p.id));
+  let np = prev?.np || 1;
+  const players = [];
+  for (const p of Array.isArray(raw) ? raw.slice(0, MAX_PLAYERS) : []) {
+    const name = str(typeof p === "string" ? p : p?.name, 24);
+    if (!name) continue;
+    const id = typeof p === "object" && known.has(p?.id) && !players.some((x) => x.id === p.id) ? p.id : "p" + np++;
+    const h = typeof p === "object" && p?.hcp !== "" && p?.hcp != null ? intIn(Math.round(Number(p.hcp)), -10, 54) : null;
+    players.push({ id, name, hcp: h });
+  }
+  return [players, np];
+}
+
+export default {
+  type: "golf",
+
+  // Create and edit send the whole form. Players keep their id across edits so scores stay put.
+  clean(input, prev) {
+    const holes = Number(input.holes) === 9 ? 9 : 18;
+    const parIn = Array.isArray(input.par) ? input.par : [];
+    const par = Array.from({ length: holes }, (_, i) => intIn(parIn[i], 3, 6) ?? 4);
+    const [players, np] = cleanPlayers(input.players, prev);
+    if (!players.length) return [null, "Add at least one player."];
+    const course = str(input.course, 120);
+    const d = str(input.date, 10);
+    const date = DAY_RE.test(d) && !isNaN(Date.parse(d)) ? d : prev?.date || today();
+    const title = str(input.title, 80) || course.split(",")[0].trim() || "Golf round";
+    return [{ title, course, date, holes, par, players, skins: input.skins === true, np }, null];
+  },
+
+  eventDate: (data) => data.date || today(),
+
+  // Save the boxes this browser changed: { s: { "p1:7": 5, "p2:7": null } }.
+  respond(data, id, input, all) {
+    const raw = input.s && typeof input.s === "object" && !Array.isArray(input.s) ? input.s : {};
+    const ids = new Set(data.players.map((p) => p.id));
+    const s = { ...(all[id]?.s || {}) };
+    const now = Date.now();
+    let n = 0;
+    for (const [k, v] of Object.entries(raw)) {
+      const m = KEY_RE.exec(k);
+      if (!m || !ids.has(m[1])) continue;
+      const hole = Number(m[2]);
+      if (hole < 1 || hole > data.holes) continue;
+      if (v !== null && intIn(v, 1, 20) == null) return { error: "Scores go from 1 to 20." };
+      s[k] = [v, now];
+      if (++n >= MAX_PLAYERS * 18) break;
+    }
+    // Drop boxes for players or holes that no longer exist.
+    for (const k of Object.keys(s)) {
+      const m = KEY_RE.exec(k);
+      if (!m || !ids.has(m[1]) || Number(m[2]) > data.holes) delete s[k];
+    }
+    return { row: Object.keys(s).length ? { s } : null };
+  },
+
+  // The card is the group's: everyone sees every score.
+  view: (r) => ({ s: r.s || {} }),
+};
+
+// Every row merged: the newest value for each box. Used by tests; the page has the same logic.
+export function merge(rows) {
+  const best = {};
+  for (const r of rows) for (const [k, [v, at]] of Object.entries(r.s || {})) if (!best[k] || at >= best[k][1]) best[k] = [v, at];
+  return Object.fromEntries(Object.entries(best).filter(([, [v]]) => v != null).map(([k, [v]]) => [k, v]));
+}

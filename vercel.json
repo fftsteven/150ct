@@ -47,6 +47,14 @@
       "destination": "/api/page?app=squares&slug=:slug"
     },
     {
+      "source": "/golf",
+      "destination": "/apps/golf/new"
+    },
+    {
+      "source": "/golf/:slug",
+      "destination": "/api/page?app=golf&slug=:slug"
+    },
+    {
       "source": "/mcp",
       "destination": "/api/mcp"
     },
