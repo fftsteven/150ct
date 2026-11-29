@@ -6,6 +6,7 @@
 // Each create tool returns a guest link for the group and a host link for the person who asked.
 
 import { APPS } from "../apps/index.js";
+import { TOPICS } from "../apps/imposter/words.js";
 import { createLink } from "./links.js";
 import { limited } from "./ratelimit.js";
 
@@ -14,7 +15,7 @@ const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INFO = { name: "150ct", title: "150ct", version: "1.1.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
-  "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
+  "Secret Santa name draws, gift registries, football squares grids, golf scorecards, shared expense tabs for trips and dinners, and Imposter or Mafia party game rooms. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
   "Each create tool returns a guest link to send to the group and a host link that only the user should keep (it lets them edit). " +
   "Guests open the link in any browser and make their own choices there.";
 
@@ -203,6 +204,30 @@ const TOOLS = [
     },
     app: "split",
     data: (a) => ({ ...pick(a, "title", "date"), cur: a.currency, people: list(a.people) }),
+  },
+  {
+    name: "create_party_game",
+    title: "Make an Imposter or Mafia game room",
+    description: "Make a party game room for Imposter or Mafia, played on everyone's own phone. Everyone opens the link, types their name, and the host deals each round there. Imposter: everyone gets the same secret word except the imposter. Mafia: each phone shows a role, night picks happen on the phones and the morning shows who was taken, so nobody has to sit out to moderate. This tool only makes the room; it never sees or picks the words or roles, and doesn't add players. Use for game night, a party game, Imposter, Mafia, Werewolf style games, or a group word game.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        game: { type: "string", enum: ["imposter", "mafia"], description: "Which game (default imposter)" },
+        title: { type: "string", maxLength: 80, description: "Room name, like \"Friday game night\" (optional)" },
+        topics: { type: "array", items: { type: "string", enum: Object.keys(TOPICS) }, description: "Imposter word topics (optional, default all): " + Object.entries(TOPICS).map(([k, [n]]) => `${k}: ${n}`).join(", ") },
+        ownWords: { type: "array", maxItems: 200, items: { type: "string", maxLength: 40 }, description: "Imposter: the user's own secret words, mixed in with the topics (optional). Only use words the user gave." },
+        imposters: { type: "integer", minimum: 1, maximum: 3, description: "Imposter: how many imposters (default 1)" },
+        imposterSeesTopic: { type: "boolean", description: "Imposter: the imposter sees the topic as a hint (default true)" },
+        mafia: { type: "integer", minimum: 1, maximum: 5, description: "Mafia: how many mafia (optional, default about one in four players)" },
+        doctor: { type: "boolean", description: "Mafia: include a doctor (default true)" },
+        detective: { type: "boolean", description: "Mafia: include a detective (default true)" },
+      },
+    },
+    app: "imposter",
+    data: (a) => ({
+      ...pick(a, "title", "topics", "doctor", "detective"), mode: a.game, custom: list(a.ownWords),
+      imps: a.imposters, hint: a.imposterSeesTopic, mafia: a.mafia,
+    }),
   },
   {
     name: "cups_to_grams",

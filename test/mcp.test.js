@@ -28,7 +28,7 @@ test("handshake and tool list", async () => {
   assert.equal(r.headers.get("access-control-allow-origin"), "*");
   assert.equal((await rpc(null, null, { jsonrpc: "2.0", method: "notifications/initialized" })).status, 202);
   const tools = (await rpc("tools/list", {})).j.result.tools;
-  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "create_expense_split", "cups_to_grams"]);
+  assert.deepEqual(tools.map((t) => t.name), ["create_potluck", "create_date_poll", "create_gift_exchange", "create_registry", "create_squares", "create_golf_scorecard", "create_expense_split", "create_party_game", "cups_to_grams"]);
   for (const t of tools) assert.ok(t.title && t.annotations.title === t.title && t.inputSchema.type === "object", t.name);
   assert.equal((await rpc("nope", {})).j.error.code, -32601);
   assert.equal((await handle(new Request("http://x/api/mcp"))).status, 405);
@@ -104,4 +104,14 @@ test("expense split: people and currency, no expenses", async () => {
   assert.equal(j.link.data.cur, "EUR");
   assert.deepEqual(j.responses, {});
   assert.ok((await call("create_expense_split", { people: ["Solo"] })).isError);
+});
+
+test("party game room: settings only, nothing dealt", async () => {
+  const out = await call("create_party_game", { game: "mafia", title: "Friday", mafia: 2, detective: false });
+  assert.match(out.structuredContent.guestLink, /^https:\/\/150ct\.com\/imposter\/[a-z0-9]{8}$/);
+  const d = (await get("/api/links?slug=" + slugOf(out.structuredContent.guestLink))).link.data;
+  assert.deepEqual([d.title, d.mode, d.mafia, d.doctor, d.detective, d.deal], ["Friday", "mafia", 2, true, false, null]);
+  const own = await call("create_party_game", { ownWords: ["Lakers", "Tahoe"], topics: [] });
+  const e = (await get("/api/links?slug=" + slugOf(own.structuredContent.guestLink))).link.data;
+  assert.deepEqual([e.mode, e.topics, e.customN], ["imposter", [], 2]);
 });

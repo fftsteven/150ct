@@ -12,6 +12,7 @@
 - [Squares](https://150ct.com/squares): Free football squares grid for game day parties and Super Bowl pools. Send one link, everyone taps their own squares, the host locks the grid to draw the numbers at random, then enters the score each quarter to show the winning square. 150ct never handles money.
 - [Scorecard](https://150ct.com/golf): Free shared golf scorecard for a group. The host adds the course and players and sends one link. Anyone in the group taps in scores hole by hole and can set each hole's par as they go, or the host can set pars up front. Live leaderboard to par with thru, front and back nine totals, optional handicaps for net scores and optional skins with carryovers. No app or sign-up.
 - [Split](https://150ct.com/split): Free group expense splitter for trips, dinners and shared houses. The host adds the names and sends one link. Anyone with the link adds what they paid and who it was for (split evenly between everyone or some people, with optional extras when someone had more, like a drink). It shows each person's balance and who pays who in the fewest payments, with a Mark paid button. Optional Venmo and Cash App buttons with the amount filled in (US dollars). 9 currencies. No sign-up, no daily limits.
+- [Imposter](https://150ct.com/imposter): Free party game room for Imposter and Mafia, played on everyone's own phone. The host sends one link and everyone joins with their name. Imposter: everyone gets the same secret word except the imposter (who can see the topic), with 8 built-in topics or your own words, 1 to 3 imposters and a random first speaker. Mafia: each phone shows a role (mafia, doctor, detective, town); at night everyone picks a name on their phone so nobody can tell who's who, and the morning shows who was taken. The group votes out loud and the host taps who was voted out. No app or sign-up.
 - [To Grams](https://150ct.com/grams): Free cups to grams converter for baking. Pick an ingredient once, see grams for every common cup and spoon amount, and tap to build a whole recipe list. No typing or sign-up. Dry goods use the King Arthur Baking weight chart, liquids use USDA cup weights.
 
 ## How it works
@@ -22,11 +23,12 @@
 - Registry: other guests see a gift as taken, never who took it. The host sees who's getting what, unless surprise is on.
 - Scorecard: anyone with the link can enter or change any score. If two people change the same box, the newest tap wins. Skins are just a count; 150ct never handles money.
 - Split: anyone with the link can add, change or delete any expense. If two people change the same expense, the newest save wins. 150ct never holds or moves money; pay buttons just open Venmo or Cash App.
+- Imposter: words and roles are dealt on the server. Each phone sees only its own card; the host can't see anyone else's. Roles show for everyone when the host reveals or the game ends.
 - Squares: first tap wins a square. Numbers 0 to 9 are drawn on the server when the host locks the grid, and squares can't change after. The cost per square is display text only.
 
 ## Use from AI apps
 
-- MCP server: https://150ct.com/mcp (Streamable HTTP, no sign-in). Tools make potluck sheets, date polls, gift exchanges, registries, football squares grids, golf scorecards and expense splits, and convert cups to grams. Each returns a link for the group and a private host link. Setup: https://150ct.com/ai
+- MCP server: https://150ct.com/mcp (Streamable HTTP, no sign-in). Tools make potluck sheets, date polls, gift exchanges, registries, football squares grids, golf scorecards, expense splits and Imposter or Mafia game rooms, and convert cups to grams. Each returns a link for the group and a private host link. Setup: https://150ct.com/ai
 
 ## Guides
 
