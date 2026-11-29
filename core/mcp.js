@@ -8,13 +8,14 @@
 import { APPS } from "../apps/index.js";
 import { createLink } from "./links.js";
 import { limited } from "./ratelimit.js";
+import "../public/shared/tz.js"; // sets globalThis.TZ, shared with the Time zones page
 
 const SITE = "https://150ct.com";
 const VERSIONS = ["2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05"];
 const INFO = { name: "150ct", title: "150ct", version: "1.1.0", websiteUrl: SITE };
 const INSTRUCTIONS =
   "150ct makes free, no sign-up links for getting together: potluck sign-up sheets, group date polls, " +
-  "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
+  "Secret Santa name draws, gift registries, football squares grids, golf scorecards and shared expense tabs for trips and dinners, and compares times across time zones for a group. Use only the names, dates and items the user gave; don't invent guests or decide for them. " +
   "Each create tool returns a guest link to send to the group and a host link that only the user should keep (it lets them edit). " +
   "Guests open the link in any browser and make their own choices there.";
 
@@ -205,6 +206,36 @@ const TOOLS = [
     data: (a) => ({ ...pick(a, "title", "date"), cur: a.currency, people: list(a.people) }),
   },
   {
+    name: "compare_time_zones",
+    title: "Compare times across cities",
+    description: "Show one day in several cities' local times, for a group spread across time zones. Give the cities (and names if you have them) and either a time to convert, or no time to get the hours when everyone is between 8 AM and 10 PM. Returns a 150ct.com/tz link that shows the day side by side and, with a time, shows it in the reader's own time. Use for scheduling a call or game night across time zones. List the good hours and let the user choose; don't pick for them.",
+    inputSchema: {
+      type: "object",
+      properties: {
+        people: {
+          type: "array", minItems: 1, maxItems: 12,
+          items: { type: "object", properties: { city: { type: "string", maxLength: 60, description: "City, like \"Seoul\" or \"Austin, TX\", or an IANA zone like \"Asia/Seoul\"" }, name: { type: "string", maxLength: 24, description: "Person's name (optional)" } }, required: ["city"] },
+          description: "Everyone's city. The first city is the one the date and time are in.",
+        },
+        date: { ...DATE, description: "Day in the first city, YYYY-MM-DD (optional, defaults to today there)" },
+        time: { type: "string", pattern: "^\\d{2}:\\d{2}$", description: "Time in the first city, 24 hour HH:MM (optional)" },
+      },
+      required: ["people"],
+    },
+    outputSchema: {
+      type: "object",
+      properties: {
+        link: { type: "string" },
+        date: { type: "string" },
+        times: { type: "array", items: { type: "object", properties: { name: { type: "string" }, city: { type: "string" }, zone: { type: "string" }, local: { type: "string" } } } },
+        goodHours: { type: "array", items: { type: "string" }, description: "Hours in the first city when everyone is between 8 AM and 10 PM" },
+      },
+      required: ["link", "date"],
+    },
+    annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
+    run(a) { return timeZones(a); },
+  },
+  {
     name: "cups_to_grams",
     title: "Convert cups to grams",
     description: "Convert a US cup or spoon amount of a baking ingredient to grams. Dry goods follow the King Arthur Baking chart, liquids use USDA cup weights. Use for cups to grams, tablespoons to grams, or converting a US recipe to weights.",
@@ -258,6 +289,36 @@ async function make(tool, args, request) {
     `Send this link to the group: ${guestLink}\n` +
     `Host link, keep it private (it lets you edit and manage): ${hostLink}`,
     { guestLink, hostLink },
+  );
+}
+
+// Time zones: no link is stored, the page reads everything from the URL.
+export function timeZones(a) {
+  const TZ = globalThis.TZ;
+  const people = list(a.people).slice(0, 12).map((p) => ({ n: String(p?.name || "").trim().slice(0, 24), c: String(p?.city || "").trim().slice(0, 60) }));
+  if (!people.length) return fail("Add at least one city.");
+  const unknown = [];
+  for (const p of people) { p.z = TZ.fromText(p.c); if (!p.z) unknown.push(p.c || "(blank)"); if (/\//.test(p.c)) p.c = TZ.label(p.z); }
+  if (unknown.length) return fail("Couldn't place " + unknown.join(", ") + ". Use a bigger nearby city or an IANA zone like America/Chicago.");
+  const base = people[0].z;
+  const date = a.date && /^\d{4}-\d{2}-\d{2}$/.test(a.date) ? a.date : TZ.dayOf(base, Date.now());
+  const enc = people.map((p) => [p.n, p.c, p.z].map((x) => x.replace(/[~|]/g, " ")).join("~")).join("|");
+  const local = (p, t) => { const w = TZ.wall(p.z, t); return TZ.clock(w.h, w.mi) + (TZ.dayOf(p.z, t) !== date ? " " + w.wd : ""); };
+  const who = (p) => p.n ? `${p.n} (${p.c})` : p.c;
+  if (a.time != null && a.time !== "") {
+    const m = /^(\d{2}):(\d{2})$/.exec(a.time);
+    if (!m || +m[1] > 23 || +m[2] > 59) return fail("Time must be HH:MM, 24 hour.");
+    const t = TZ.at(base, date, +m[1], +m[2]);
+    const link = `${SITE}/tz?` + new URLSearchParams({ p: enc, t: new Date(t).toISOString().slice(0, 16) + "Z" });
+    const times = people.map((p) => ({ name: p.n, city: p.c, zone: p.z, local: local(p, t) }));
+    return ok(`${date}:\n` + times.map((x, i) => `${who(people[i])}: ${x.local}`).join("\n") + `\nLink that shows it in each reader's own time: ${link}`, { link, date, times });
+  }
+  const goodHours = TZ.hours(base, date).filter((t) => people.every((p) => TZ.awake(p.z, t))).map((t) => { const w = TZ.wall(base, t); return TZ.clock(w.h, w.mi); });
+  const link = `${SITE}/tz?` + new URLSearchParams({ p: enc, d: date });
+  return ok(
+    (goodHours.length ? `Hours on ${date} in ${people[0].c} when everyone is between 8 AM and 10 PM: ${goodHours.join(", ")}.` : `No hour on ${date} has everyone between 8 AM and 10 PM.`) +
+    `\nSee the whole day side by side and pick a time: ${link}`,
+    { link, date, goodHours },
   );
 }
 

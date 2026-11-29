@@ -3,10 +3,13 @@
 // GET /api/places?q=<text>&s=<session>        -> { results: [{ id, name, area }] }   Autocomplete
 // GET /api/places?q=<text>&s=<session>&t=addr  -> street addresses only, name is the full address (Registry)
 // GET /api/places?id=<placeId>&s=<session>    -> { place: { id, name, area, url } }  Details, ends the session
+// t=city on both: cities only, and Details adds the IANA time zone: { place: { id, name, area, zone } }  (Time zones)
 //
 // Cost: Autocomplete calls that share a session token and end in one Details call are billed as that
 // one Details call. Details asks only for Essentials fields (id, displayName, formattedAddress).
 // Location bias comes from Vercel's IP geolocation headers, so no browser location prompt.
+
+import "../public/shared/tz.js"; // sets globalThis.TZ
 
 const BASE = "https://places.googleapis.com/v1";
 const SESSION_RE = /^[A-Za-z0-9_-]{8,64}$/;
@@ -25,7 +28,7 @@ function bias(request) {
 }
 
 export async function autocomplete(request, q, session, key, fetcher = fetch, kind = "") {
-  const addr = kind === "addr";
+  const addr = kind === "addr", city = kind === "city";
   const input = String(q || "").trim().slice(0, 100);
   if (input.length < 2) return [];
   const r = await fetcher(BASE + "/places:autocomplete", {
@@ -34,6 +37,7 @@ export async function autocomplete(request, q, session, key, fetcher = fetch, ki
     body: JSON.stringify({
       input, ...(SESSION_RE.test(session || "") ? { sessionToken: session } : {}), ...bias(request),
       ...(addr ? { includedPrimaryTypes: ["street_address", "premise", "subpremise"] } : {}),
+      ...(city ? { includedPrimaryTypes: ["(cities)"] } : {}),
     }),
   });
   if (!r.ok) throw new Error("places " + r.status);
@@ -45,8 +49,9 @@ export async function autocomplete(request, q, session, key, fetcher = fetch, ki
   })).filter((p) => p.id && p.name);
 }
 
-export async function details(id, session, key, fetcher = fetch) {
+export async function details(id, session, key, fetcher = fetch, kind = "") {
   if (!ID_RE.test(id || "")) return null;
+  if (kind === "city") return cityZone(id, session, key, fetcher);
   const qs = SESSION_RE.test(session || "") ? "?sessionToken=" + encodeURIComponent(session) : "";
   const r = await fetcher(BASE + "/places/" + encodeURIComponent(id) + qs, {
     headers: { "x-goog-api-key": key, "x-goog-fieldmask": "id,displayName,formattedAddress" },
@@ -55,4 +60,25 @@ export async function details(id, session, key, fetcher = fetch) {
   const p = await r.json();
   const name = String(p.displayName?.text || "").slice(0, 60);
   return name ? { id: p.id, name, area: String(p.formattedAddress || "").slice(0, 160), url: mapsLink(name, p.id) } : null;
+}
+
+// A city and its time zone. Google's timeZone field is the answer when it comes back; otherwise
+// the zone is worked out from the country, state and location (public/shared/tz.js).
+const CITY_FIELDS = "id,displayName,formattedAddress,location,addressComponents";
+export async function cityZone(id, session, key, fetcher = fetch) {
+  const qs = SESSION_RE.test(session || "") ? "?sessionToken=" + encodeURIComponent(session) : "";
+  const get = (fields) => fetcher(BASE + "/places/" + encodeURIComponent(id) + qs, { headers: { "x-goog-api-key": key, "x-goog-fieldmask": fields } });
+  let r = await get(CITY_FIELDS + ",timeZone");
+  if (r.status === 400) r = await get(CITY_FIELDS);
+  if (!r.ok) throw new Error("places " + r.status);
+  const p = await r.json();
+  const name = String(p.displayName?.text || "").slice(0, 60);
+  if (!name) return null;
+  const comp = (type) => (p.addressComponents || []).find((c) => (c.types || []).includes(type));
+  const TZ = globalThis.TZ;
+  const zone = (p.timeZone?.id && TZ.valid(p.timeZone.id) && p.timeZone.id) || TZ.guess({
+    cc: comp("country")?.shortText, state: comp("administrative_area_level_1")?.shortText,
+    lat: p.location?.latitude, lng: p.location?.longitude,
+  });
+  return { id: p.id, name, area: String(p.formattedAddress || "").slice(0, 160), zone };
 }

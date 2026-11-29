@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time zone meeting planner for a group, free · 150ct</title>
+<meta name="description" content="Free time zone planner for a group in different cities. Add everyone's city, see the whole day in each person's local time with waking hours lit up, tap a time and send it to the group in everyone's own time. No sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="150ct">
+<meta property="og:title" content="Time zones">
+<meta property="og:description" content="Add everyone's city, tap a time, send it in their time. No sign-up.">
+<meta property="og:image" content="https://150ct.com/shared/og-tz.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://150ct.com/tz">
+<meta property="og:locale" content="en_US">
+<meta property="og:image:alt" content="Time zones on 150ct">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Time zones">
+<meta name="twitter:description" content="Add everyone's city, tap a time, send it in their time. No sign-up.">
+<meta name="twitter:image" content="https://150ct.com/shared/og-tz.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Work+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/shared/app.css">
+<link rel="icon" href="/shared/icon.svg" type="image/svg+xml">
+<script src="/shared/shelf.js"></script>
+<script src="/shared/send.js"></script>
+<script src="/shared/places.js"></script>
+<script src="/shared/tz.js"></script>
+<style>
+:root{--hero:#2b6f8f;--ok:#d5ecd0;--okInk:#24502a;--all:#2f7d3c;--night:#ecebf1;--nightInk:#8b8798}
+.hero .sprite svg{shape-rendering:crispEdges}
+.hero .wrap{grid-template-columns:1fr auto}
+.hero .sprite{width:112px;max-width:112px}
+.col{max-width:720px;display:grid;gap:26px}
+.lbl{font:700 13px Silkscreen,monospace;color:var(--mute);margin:0 0 8px}
+.pl{display:grid;gap:10px}
+.pr{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.3fr) 40px;gap:8px;align-items:start}
+.pr .x{width:40px;height:48px;border:0;background:transparent;color:var(--mute);font-size:22px;border-radius:8px}
+.pr .x:hover{color:var(--ink)}
+.pr small{display:block;font-size:13px;color:var(--mute);margin:4px 2px 0;min-height:16px}
+.pr small.warn{color:#b3261e}
+.day{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.day input{width:auto;flex:0 1 190px}
+.day .s{flex:none;width:44px;height:44px;border:2px solid var(--line);background:var(--panel);color:var(--ink);font:700 18px Silkscreen,monospace;border-radius:8px}
+.day .s:hover{border-color:var(--hero)}
+.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:0 -4px;padding:0 4px}
+table.g{border-collapse:separate;border-spacing:0 4px;width:100%;min-width:calc(var(--n,2)*76px)}
+.g th{font:600 14px "Work Sans",sans-serif;text-align:left;padding:0 6px 4px;vertical-align:bottom}
+.g th small{display:block;font-weight:400;color:var(--mute);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px}
+.g td{padding:0;border:0}
+.g button{width:100%;min-height:40px;border:0;border-radius:0;background:var(--night);color:var(--nightInk);font:600 15px "Work Sans",sans-serif;text-align:left;padding:0 10px;white-space:nowrap;cursor:pointer}
+.g td:first-child button{border-radius:8px 0 0 8px}
+.g td:last-child button{border-radius:0 8px 8px 0}
+.g td:only-child button{border-radius:8px}
+.g button.ok{background:var(--ok);color:var(--okInk)}
+.g tr.all button{background:var(--all);color:#fff}
+.g button i{font-style:normal;font-size:12px;font-weight:500;opacity:.8;margin-left:4px}
+.g tr.on button{box-shadow:inset 0 3px 0 var(--acc),inset 0 -3px 0 var(--acc)}
+.g tr.on td:first-child button{box-shadow:inset 3px 3px 0 var(--acc),inset 0 -3px 0 var(--acc)}
+.g tr.on td:last-child button{box-shadow:inset -3px 3px 0 var(--acc),inset 0 -3px 0 var(--acc)}
+.g tr.on td:only-child button{box-shadow:inset 0 0 0 3px var(--acc)}
+.g tr:hover button{filter:brightness(.96)}
+.key{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:8px 0 0}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+.empty{margin:0;font-size:15px}
+.pick{position:sticky;bottom:12px;z-index:2;max-width:720px;box-shadow:0 6px 24px rgba(0,0,0,.18)}
+.pick h2{margin:0;font:700 18px Silkscreen,monospace}
+.pick ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pick li{display:flex;justify-content:space-between;gap:12px;font-size:15px}
+.pick li b{white-space:nowrap}
+.pick li.you{border-top:1px dashed rgba(0,0,0,.25);padding-top:6px;margin-top:2px}
+.pick .acts{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pick .acts button{font:600 14px "Work Sans",sans-serif;color:#21160f;background:transparent;border:0;padding:0;min-height:36px;text-decoration:underline;text-underline-offset:3px}
+.pick .mk{color:#21160f;margin:0}
+.qs{padding-top:0}
+.qs details{max-width:640px}
+.qs summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:10px;min-height:44px;font:700 14px Silkscreen,monospace;color:var(--mute)}
+.qs summary::-webkit-details-marker{display:none}
+.qs summary::after{content:"+";font:700 18px Silkscreen,monospace}
+.qs details[open] summary::after{content:"\2212"}
+.qs h3{font:600 16px/1.4 "Work Sans",sans-serif;margin:18px 0 4px}
+.qs p{margin:0;color:var(--mute);font-size:15px}
+@media(max-width:600px){.pr{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) 36px;gap:6px}.pr .x{width:36px}.g button{padding:0 8px;font-size:14px}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="canonical" href="https://150ct.com/tz">
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Time zones by 150ct", "url": "https://150ct.com/tz", "description": "Free time zone planner for a group in different cities. Add everyone's city, see the day in each person's local time with waking hours lit up, tap a time and send it to the group in everyone's own time.", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["Add each person's city with Google place search", "A whole day in everyone's local time, side by side", "Hours where everyone is awake are marked", "Daylight saving handled for the day you pick", "Send one text with the time in each person's city, plus a link that shows it in the reader's own time", "No accounts"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/"}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I find a time that works across time zones?", "acceptedAnswer": {"@type": "Answer", "text": "Add each person's city. The page lays out the whole day in everyone's local time, side by side. Hours where everyone is between 8 AM and 10 PM are dark green. Tap the one you want and send it."}}, {"@type": "Question", "name": "What does the group get?", "acceptedAnswer": {"@type": "Answer", "text": "One text with the time in each person's city, and a link. The link opens the same day with your time picked and shows it in the reader's own time too."}}, {"@type": "Question", "name": "Does it handle daylight saving time?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Times are worked out for the exact day you pick, so a call in March or November lines up even when one country changes its clocks a week before another."}}, {"@type": "Question", "name": "Does anyone need an account?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. Nobody signs up, not you and not the group."}}, {"@type": "Question", "name": "Is my list saved?", "acceptedAnswer": {"@type": "Answer", "text": "Only on your device. The cities you add stay in your browser so the group is there next time. Nothing is saved on our side."}}]}]}</script>
+</head>
+<body>
+<nav class="top"><div class="wrap"><a href="/">150ct</a></div></nav>
+<header class="band hero">
+  <div class="wrap">
+    <div>
+      <h1>Time zones</h1>
+      <div class="det"><div><span>Add everyone's city, tap a time that works.</span></div></div>
+    </div>
+    <div class="sprite" id="sprite" role="img" aria-label="Pixel globe"></div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap col">
+    <section>
+      <p class="lbl">Who's where</p>
+      <div class="pl" id="people"></div>
+      <button class="add" id="addP" type="button" style="margin-top:12px">Add someone</button>
+    </section>
+
+    <section>
+      <p class="lbl">Day</p>
+      <div class="day">
+        <button class="s" type="button" id="prev" aria-label="Day before">‹</button>
+        <input type="date" id="date" aria-label="Day">
+        <button class="s" type="button" id="next" aria-label="Day after">›</button>
+      </div>
+    </section>
+
+    <section>
+      <p class="lbl" id="gridLbl">Tap a time</p>
+      <div class="scroll"><table class="g" id="grid"></table></div>
+      <p class="hint empty" id="empty" hidden>Add a second city to compare.</p>
+      <div class="key" id="key"><span style="--c:var(--all)">Everyone's up</span><span style="--c:var(--ok)">Up, 8 AM to 10 PM</span><span style="--c:var(--night)">Asleep</span></div>
+    </section>
+
+    <section class="hp pick" id="pick" hidden aria-live="polite">
+      <h2 id="pickDay"></h2>
+      <ul id="pickList"></ul>
+      <button class="btn send" type="button" id="send">Send to the group</button>
+      <div class="acts"><button type="button" id="copy" data-label="Or copy it">Or copy it</button><button type="button" id="clearPick">Clear</button><span class="mk" style="margin-left:auto">150ct.com</span></div>
+    </section>
+  </div>
+</main>
+<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How do I find a time that works across time zones?</h3><p>Add each person's city. The page lays out the whole day in everyone's local time, side by side. Hours where everyone is between 8 AM and 10 PM are dark green. Tap the one you want and send it.</p><h3>What does the group get?</h3><p>One text with the time in each person's city, and a link. The link opens the same day with your time picked and shows it in the reader's own time too.</p><h3>Does it handle daylight saving time?</h3><p>Yes. Times are worked out for the exact day you pick, so a call in March or November lines up even when one country changes its clocks a week before another.</p><h3>Does anyone need an account?</h3><p>No. It's a web page. Nobody signs up, not you and not the group.</p><h3>Is my list saved?</h3><p>Only on your device. The cities you add stay in your browser so the group is there next time. Nothing is saved on our side.</p></details></div></section>
+<footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts. Your list stays on your device.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></div></footer>
+
+<script>
+{
+const T=window.TZ,$=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MAX=12,KEY="150ct-tz";
+const here=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||"UTC"}catch(e){return "UTC"}})();
+const ls={get(){try{return JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+
+// State. people: [{n: name, c: city as typed or picked, z: zone}]. pick: UTC ms or null.
+let people=[],day="",pick=null,fromLink=false;
+const q=new URLSearchParams(location.search);
+const cleanP=p=>({n:String(p.n||"").slice(0,24),c:String(p.c||"").slice(0,60),z:T.valid(p.z||"")?p.z:T.fromText(p.c)});
+if(q.get("p")){
+  fromLink=true;
+  people=q.get("p").split("|").slice(0,MAX).map(s=>{const[n,c,z]=s.split("~");return cleanP({n,c,z})}).filter(p=>p.c||p.z);
+  const t=Date.parse(q.get("t")||"");if(isFinite(t))pick=t;
+}else{
+  const saved=ls.get();
+  if(saved&&Array.isArray(saved.people))people=saved.people.slice(0,MAX).map(cleanP);
+}
+if(!people.length)people=[{n:"",c:T.label(here),z:here},{n:"",c:"",z:""}];
+const base=()=>(people.find(p=>p.z)||{z:here}).z;
+const ready=()=>people.filter(p=>p.z);
+day=pick!=null?T.dayOf(base(),pick):q.get("d")&&/^\d{4}-\d{2}-\d{2}$/.test(q.get("d"))?q.get("d"):T.dayOf(base(),Date.now());
+
+const short=(h,mi)=>(h%12||12)+(mi?":"+String(mi).padStart(2,"0"):"")+(h<12?"a":"p");
+const nameOf=p=>p.n||p.c||T.label(p.z);
+const dayName=(z,t)=>new Date(t).toLocaleDateString("en-US",{timeZone:z,weekday:"short",month:"short",day:"numeric"});
+const nowIn=z=>{const w=T.wall(z,Date.now());return T.clock(w.h,w.mi)};
+
+function save(){
+  if(!fromLink)ls.set({people:people.filter(p=>p.c||p.z)});
+  const u=new URLSearchParams();
+  if(fromLink||pick!=null){u.set("p",enc());if(pick!=null)u.set("t",iso(pick));else u.set("d",day)}
+  try{history.replaceState(null,"",location.pathname+(u.toString()?"?"+u:""))}catch(e){}
+}
+const enc=()=>ready().map(p=>[p.n,p.c,p.z].map(s=>String(s).replace(/[~|]/g," ")).join("~")).join("|");
+const iso=t=>new Date(t).toISOString().slice(0,16)+"Z";
+const shareUrl=()=>location.origin+"/tz?"+new URLSearchParams({p:enc(),t:iso(pick)});
+
+function drawPeople(focus){
+  $("people").innerHTML=people.map((p,i)=>`<div class="pr" data-i="${i}">
+    <input class="nm" maxlength="24" placeholder="${i===0?"You":"Name"}" value="${esc(p.n)}" aria-label="Name ${i+1}">
+    <div><input class="ct" id="c${i}" maxlength="60" placeholder="City" value="${esc(p.c)}" aria-label="City ${i+1}"><small id="h${i}"></small></div>
+    <button class="x" type="button" data-rm="${i}" aria-label="Remove ${i+1}">×</button></div>`).join("");
+  people.forEach((p,i)=>{
+    placeSearch($("c"+i),{city:true,onPick(text,place){
+      const z=place&&place.zone&&T.valid(place.zone)?place.zone:T.fromText(text);
+      people[i]={...people[i],c:text,z};hint(i);changed();
+    }});
+    hint(i);
+  });
+  $("addP").hidden=people.length>=MAX;
+  if(focus!=null)$("c"+focus)?.focus();
+}
+function hint(i){
+  const p=people[i],h=$("h"+i);if(!h)return;
+  h.className=p.c&&!p.z?"warn":"";
+  h.textContent=p.z?nowIn(p.z)+" there now":p.c?"Pick it from the list, or try a bigger city nearby":"";
+}
+$("people").addEventListener("input",e=>{
+  const row=e.target.closest(".pr");if(!row)return;const i=+row.dataset.i;
+  if(e.target.classList.contains("nm"))people[i].n=e.target.value;
+  else{people[i].c=e.target.value;people[i].z=T.fromText(e.target.value);hint(i)}
+  changed();
+});
+$("people").addEventListener("click",e=>{
+  const b=e.target.closest("[data-rm]");if(!b)return;
+  people.splice(+b.dataset.rm,1);if(!people.length)people.push({n:"",c:"",z:""});
+  drawPeople();changed();
+});
+$("people").addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||!e.target.matches("input"))return;
+  if(e.defaultPrevented)return;
+  e.preventDefault();const i=+e.target.closest(".pr").dataset.i;
+  if(e.target.classList.contains("nm")){$("c"+i).focus();return}
+  if(i===people.length-1&&people.length<MAX){people.push({n:"",c:"",z:""});drawPeople(i+1)}
+  else $("people").querySelectorAll(".nm")[i+1]?.focus();
+});
+$("addP").addEventListener("click",()=>{if(people.length>=MAX)return;people.push({n:"",c:"",z:""});drawPeople(people.length-1)});
+
+function shiftDay(n){const[y,m,d]=day.split("-").map(Number);const t=new Date(Date.UTC(y,m-1,d+n));setDay(t.toISOString().slice(0,10))}
+function setDay(d){if(!/^\d{4}-\d{2}-\d{2}$/.test(d))return;day=d;pick=null;changed()}
+$("prev").onclick=()=>shiftDay(-1);$("next").onclick=()=>shiftDay(1);
+$("date").addEventListener("change",e=>setDay(e.target.value));
+
+let hrs=[];
+function drawGrid(){
+  const list=ready(),bz=base();
+  $("date").value=day;
+  hrs=T.hours(bz,day);
+  if(pick!=null&&!hrs.includes(pick))pick=null;
+  $("empty").hidden=list.length>=2;
+  $("gridLbl").textContent=list.length?"Tap a time":"Add a city";
+  $("grid").style.setProperty("--n",list.length);
+  if(!list.length){$("grid").innerHTML="";return}
+  const bd=day;
+  $("grid").innerHTML=`<thead><tr>${list.map(p=>`<th scope="col">${esc(nameOf(p))}${p.n&&p.c?`<small>${esc(p.c)}</small>`:""}</th>`).join("")}</tr></thead><tbody>`+
+    hrs.map(t=>{
+      const cells=list.map(p=>{const w=T.wall(p.z,t),ok=T.awake(p.z,t),dd=T.dayOf(p.z,t);
+        const tag=dd!==bd?`<i>${w.wd}</i>`:"";
+        return `<td><button type="button" class="${ok?"ok":""}" data-t="${t}" aria-label="${esc(nameOf(p))} ${T.clock(w.h,w.mi)} ${w.wd}">${short(w.h,w.mi)}${tag}</button></td>`});
+      const all=list.length>1&&list.every(p=>T.awake(p.z,t));
+      return `<tr class="${all?"all":""}${t===pick?" on":""}">${cells.join("")}</tr>`;
+    }).join("")+"</tbody>";
+}
+$("grid").addEventListener("click",e=>{
+  const b=e.target.closest("[data-t]");if(!b)return;
+  const t=+b.dataset.t;pick=pick===t?null:t;drawGrid();drawPick();save();
+});
+
+function lines(){
+  const list=ready(),bz=base(),first=T.dayOf(bz,pick);
+  return list.map(p=>{const w=T.wall(p.z,pick),other=T.dayOf(p.z,pick)!==first;
+    return {who:p.n?p.n+" · "+(p.c||T.label(p.z)):p.c||T.label(p.z),city:p.c||T.label(p.z),n:p.n,time:T.clock(w.h,w.mi)+(other?" "+w.wd:"")}});
+}
+function drawPick(){
+  $("pick").hidden=pick==null;
+  if(pick==null)return;
+  const bz=base(),L=lines();
+  $("pickDay").textContent=dayName(bz,pick);
+  let you="";
+  if(!ready().some(p=>T.offset(p.z,pick)===T.offset(here,pick))){
+    const w=T.wall(here,pick),other=T.dayOf(here,pick)!==T.dayOf(bz,pick);
+    you=`<li class="you"><span>Your time</span><b>${T.clock(w.h,w.mi)}${other?" "+w.wd:""}</b></li>`;
+  }
+  $("pickList").innerHTML=L.map(l=>`<li><span>${esc(l.who)}</span><b>${esc(l.time)}</b></li>`).join("")+you;
+}
+function message(){
+  const L=lines();
+  return dayName(base(),pick)+"\n"+L.map(l=>`${l.time} in ${l.city}${l.n?" ("+l.n+")":""}`).join("\n")+"\nIn your time:";
+}
+$("send").addEventListener("click",e=>window.send150({title:"Time zones",text:message(),url:shareUrl()},e.currentTarget));
+$("copy").addEventListener("click",e=>{
+  const b=e.currentTarget,t=message()+" "+shareUrl();
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent=b.dataset.label,1800)},()=>{b.textContent="Couldn't copy";setTimeout(()=>b.textContent=b.dataset.label,1800)});
+});
+$("clearPick").addEventListener("click",()=>{pick=null;drawGrid();drawPick();save()});
+if(!navigator.share){$("send").textContent="Copy the message";$("copy").hidden=true}
+
+function changed(){
+  // Editing a shared link makes it yours: it's saved on this device from here on.
+  fromLink=false;
+  drawGrid();drawPick();save();
+}
+$("sprite").innerHTML=window.SHELF.sprite("globe");
+drawPeople();drawGrid();drawPick();
+if(pick!=null)setTimeout(()=>document.querySelector(".g tr.on")?.scrollIntoView({block:"center"}),50);
+}
+</script>
+</body>
+</html>
