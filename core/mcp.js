@@ -214,7 +214,7 @@ const TOOLS = [
       properties: {
         people: {
           type: "array", minItems: 1, maxItems: 12,
-          items: { type: "object", properties: { city: { type: "string", maxLength: 60, description: "City, like \"Seoul\" or \"Austin, TX\", or an IANA zone like \"Asia/Seoul\"" }, name: { type: "string", maxLength: 24, description: "Person's name (optional)" } }, required: ["city"] },
+          items: { type: "object", properties: { city: { type: "string", maxLength: 60, description: "City, like \"Seoul\" or \"Austin, TX\", a time zone like \"PST\", \"Eastern\" or \"UTC+9\", or an IANA zone like \"Asia/Seoul\"" }, name: { type: "string", maxLength: 24, description: "Person's name (optional)" } }, required: ["city"] },
           description: "Everyone's city. The first city is the one the date and time are in.",
         },
         date: { ...DATE, description: "Day in the first city, YYYY-MM-DD (optional, defaults to today there)" },

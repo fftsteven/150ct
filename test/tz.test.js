@@ -16,6 +16,18 @@ test("typed cities, aliases and IANA ids resolve", () => {
   assert.equal(T.fromText("Narnia"), "");
 });
 
+test("time zone names work in the same box", () => {
+  assert.deepEqual(T.zoneMatches("pst"), [{ name: "Pacific Time", area: "Time zone", zone: "America/Los_Angeles" }]);
+  assert.equal(T.zoneMatches("PDT")[0].zone, "America/Los_Angeles");
+  assert.equal(T.zoneMatches("kst")[0].name, "Korea Time");
+  assert.equal(T.zoneMatches("UTC+9")[0].zone, "Etc/GMT-9");
+  assert.equal(T.zoneMatches("GMT+5:30")[0].zone, "Asia/Kolkata");
+  assert.equal(T.wall("Etc/GMT-9", Date.UTC(2026, 0, 1, 0)).h, 9);
+  assert.deepEqual(T.zoneMatches("Seoul"), []);
+  assert.equal(T.fromText("Pacific Time"), "America/Los_Angeles");
+  assert.ok(T.isZoneName("Pacific Time") && T.isZoneName("pst") && T.isZoneName("UTC+9") && !T.isZoneName("Seoul"));
+});
+
 test("guess from country, state and location", () => {
   assert.equal(T.guess({ cc: "US", state: "TN", lat: 36.16, lng: -86.78 }), "America/Chicago"); // Nashville
   assert.equal(T.guess({ cc: "US", state: "TN", lat: 35.96, lng: -83.92 }), "America/New_York"); // Knoxville
