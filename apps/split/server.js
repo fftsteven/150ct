@@ -1,11 +1,12 @@
 // Split: one shared tab for a trip, a dinner or a house. Anyone with the link adds what they paid
 // and who it was for, and the page shows who owes who in the fewest payments.
 //
-// data  { title, cur: "USD" | ..., date, people: [{ id, name, venmo, cash }], np }
+// data  { title, cur: "USD" | ..., date, people: [{ id, name, venmo, cash, zelle }], np }
 //       The host's starting list. np: next person number, so ids never repeat.
 // row   { s: { "e:<id>": [expense | null, at], "p:<id>": [person | null, at] } }   the boxes this browser last set.
 //       expense { what, amt (cents), by: personId, for: [personIds], pay?: true }   pay: a payback, not a cost.
-//       person  { name, venmo, cash }   anyone can add a person or set their own pay handles.
+//       person  { name, venmo, cash, zelle }   anyone can add a person or set their own pay handles.
+//       zelle is a phone number or email, shown to copy (Zelle has no pay link). 150ct doesn't check any of them.
 //       A page merges every row and the newest `at` for each box wins. null deletes.
 import { str } from "../../core/util.js";
 
@@ -20,10 +21,15 @@ const today = () => new Date().toISOString().slice(0, 10);
 const handle = (v, re) => { const s = str(v, 32).replace(/^[@$]/, ""); return re.test(s) ? s : ""; };
 const venmo = (v) => handle(v, /^[A-Za-z0-9_-]{2,30}$/);
 const cash = (v) => handle(v, /^[A-Za-z][A-Za-z0-9_]{0,19}$/);
+const zelle = (v) => {
+  const s = str(v, 60);
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(s)) return s;
+  return /^\+?[\d\s().-]{7,20}$/.test(s) && s.replace(/\D/g, "").length >= 10 ? s : "";
+};
 
 function cleanPerson(p) {
   const name = str(typeof p === "string" ? p : p?.name, 24);
-  return name ? { name, venmo: venmo(p?.venmo), cash: cash(p?.cash) } : null;
+  return name ? { name, venmo: venmo(p?.venmo), cash: cash(p?.cash), zelle: zelle(p?.zelle) } : null;
 }
 
 function cleanPeople(raw, prev) {

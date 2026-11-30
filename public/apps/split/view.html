@@ -61,6 +61,7 @@
 .tr{background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:12px 14px;display:grid;gap:10px}
 .tr p{margin:0;font-size:17px}
 .tr .m{font:700 18px Silkscreen,monospace}
+.tr .how{font-size:14px;color:var(--mute);overflow-wrap:anywhere}
 .tr .acts a,.tr .acts button{min-height:40px;padding:0 14px;border:2px solid var(--ink);border-radius:8px;background:var(--panel);color:var(--ink);font:700 13px Silkscreen,monospace;display:inline-flex;align-items:center;text-decoration:none}
 .tr .acts .paid{background:var(--hero);border-color:var(--hero);color:#fff}
 .done{background:var(--done);border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;font:700 16px Silkscreen,monospace}
@@ -111,7 +112,7 @@
 
 <script>
 {
-const {receipt,esc,copyText,fmtDay,money,cents,plain,merge,gone,people,expenses,shares,balances,settle,payLinks,newId}=window.S;
+const {receipt,esc,copyText,fmtDay,money,cents,plain,merge,gone,people,expenses,shares,balances,settle,payLinks,payText,newId}=window.S;
 const $=id=>document.getElementById(id);
 const slug=location.pathname.split("/").filter(Boolean).pop();
 const guestUrl=location.origin+"/split/"+slug;
@@ -229,9 +230,10 @@ function renderOwe(){
   else{
     h+=`<h2 style="font-size:20px;margin:0 0 10px">${tr.length===1?"1 payment":tr.length+" payments"} settles it</h2><div class="list">`+tr.map((t,i)=>{
       const to=ppl.find(p=>p.id===t.to)||{},links=payLinks(to,t.amt,cur(),ev.title);
-      return `<div class="tr"><p><b>${esc(nameOf(t.from))}</b> pays <b>${esc(nameOf(t.to))}</b> <span class="m">${esc($m(t.amt))}</span></p><div class="acts">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}<button class="paid" type="button" data-paid="${i}">Mark paid</button></div></div>`;
+      const how=cur()==="USD"?payText(to):[];
+      return `<div class="tr"><p><b>${esc(nameOf(t.from))}</b> pays <b>${esc(nameOf(t.to))}</b> <span class="m">${esc($m(t.amt))}</span></p>${how.length?`<p class="how">${esc(how.join(" · "))}</p>`:""}<div class="acts">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}${how.length&&to.zelle?`<button type="button" data-copy="${esc(to.zelle)}" data-label="Copy Zelle">Copy Zelle</button>`:""}<button class="paid" type="button" data-paid="${i}">Mark paid</button></div></div>`;
     }).join("")+`</div>`;
-    if(cur()==="USD"&&!ppl.some(p=>p.venmo||p.cash))h+=`<p class="hint" style="margin-top:10px">Add a Venmo or Cash App name on the People tab to get a pay button with the amount filled in.</p>`;
+    if(cur()==="USD")h+=`<p class="hint" style="margin-top:10px">${ppl.some(p=>p.venmo||p.cash||p.zelle)?"Confirm details with the person before you pay. They're typed in by users, and 150ct doesn't verify them and isn't responsible for payments. <a href="/terms#payments" target="_blank" rel="noopener">Terms</a>":"Add a Venmo, Cash App or Zelle on the People tab so it shows here."}</p>`;
   }
   h+=`<p class="mk">150ct.com</p><button class="btn ghost send2" id="sendRes" type="button">Send who owes who</button>`;
   $("owe").innerHTML=h;
@@ -241,9 +243,9 @@ function renderOwe(){
 function renderPpl(){
   const used=new Set(exps.flatMap(e=>[e.by,...e.for]));
   const pf=p=>`<form class="pf" id="pf" novalidate><div class="f" style="display:grid;gap:6px"><label for="pn">Name</label><input id="pn" maxlength="24" value="${esc(p.name||"")}"></div>
-    ${cur()==="USD"?`<div class="two"><div style="display:grid;gap:6px"><label for="pv">Venmo</label><input id="pv" maxlength="32" placeholder="@name" autocapitalize="off" value="${esc(p.venmo||"")}"></div><div style="display:grid;gap:6px"><label for="pc">Cash App</label><input id="pc" maxlength="32" placeholder="$name" autocapitalize="off" value="${esc(p.cash||"")}"></div></div><p class="hint">Optional. People who owe you get a button that opens the app with the amount filled in.</p>`:""}
+    ${cur()==="USD"?`<div class="two"><div style="display:grid;gap:6px"><label for="pv">Venmo</label><input id="pv" maxlength="32" placeholder="@name" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(p.venmo||"")}"></div><div style="display:grid;gap:6px"><label for="pc">Cash App</label><input id="pc" maxlength="32" placeholder="$name" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(p.cash||"")}"></div></div><div style="display:grid;gap:6px"><label for="pz">Zelle</label><input id="pz" maxlength="60" placeholder="Phone or email" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(p.zelle||"")}"></div><p class="hint">Optional. Shows to people who owe you. Double-check it: money goes to whatever is typed here, and 150ct doesn't verify it or handle payments. <a href="/terms#payments" target="_blank" rel="noopener">Terms</a></p>`:""}
     <div class="acts"><button class="btn" type="submit">${p.id?"Save":"Add"}</button><button class="btn ghost" type="button" id="pcancel">Cancel</button>${p.id&&p.id!==me?`<button class="btn ghost" type="button" id="pme">This is me</button>`:""}${p.id&&!used.has(p.id)?`<button class="del" type="button" id="pdel">Remove</button>`:""}</div></form>`;
-  let h=`<div class="pp">`+live().map(p=>pform&&pform.id===p.id?pf(p):`<div class="pe"><b>${esc(p.name)}${p.id===me?`<span class="me">YOU</span>`:""}</b><span>${[p.venmo&&"Venmo @"+esc(p.venmo),p.cash&&"Cash App $"+esc(p.cash)].filter(Boolean).join(" · ")||(cur()==="USD"?"No pay links":"")}</span><button type="button" data-pe="${p.id}">Edit</button></div>`).join("")+`</div>`;
+  let h=`<div class="pp">`+live().map(p=>pform&&pform.id===p.id?pf(p):`<div class="pe"><b>${esc(p.name)}${p.id===me?`<span class="me">YOU</span>`:""}</b><span>${esc(payText(p).join(" · "))||(cur()==="USD"?"No payment added":"")}</span><button type="button" data-pe="${p.id}">Edit</button></div>`).join("")+`</div>`;
   h+=pform&&!pform.id?`<div style="height:10px"></div>`+pf(pform):`<button class="add" type="button" id="addPerson" style="margin-top:14px">Add a person</button>`;
   $("ppl").innerHTML=h;
   if(pform&&$("pn")&&!pform.id)$("pn").focus();
@@ -258,7 +260,7 @@ function renderAdmin(){
 function resultsText(){
   const tr=settle(balances(ppl,exps,cur()).bal);
   const total=exps.filter(e=>!e.pay).reduce((a,e)=>a+e.amt,0);
-  return `${ev.title} · ${$m(total)} spent\n\n${tr.map(t=>`${nameOf(t.from)} pays ${nameOf(t.to)} ${$m(t.amt)}`).join("\n")||"All square"}\n\n${guestUrl}`;
+  return `${ev.title} · ${$m(total)} spent\n\n${tr.map(t=>{const to=ppl.find(p=>p.id===t.to)||{},how=cur()==="USD"?payText(to):[];return `${nameOf(t.from)} pays ${nameOf(t.to)} ${$m(t.amt)}${how.length?" ("+how.join(", ")+")":""}`}).join("\n")||"All square"}\n\n${guestUrl}`;
 }
 
 async function load(){
@@ -307,6 +309,7 @@ $("main").addEventListener("click",e=>{
   if(t.id==="cancel"){form=null;render();return}
   if(t.id==="delE"){if(t.dataset.armed!=="1"){t.dataset.armed="1";t.textContent="Tap again to delete";return}put("e:"+form.id,null);form=null;render();return}
   // Settle up
+  if(t.dataset.copy){copyText(t.dataset.copy).then(ok=>{t.textContent=ok?"Copied":"Couldn't copy";setTimeout(()=>t.textContent=t.dataset.label,1800)});return}
   if(t.dataset.paid!=null){
     const tr=JSON.parse($("owe").dataset.tr||"[]")[Number(t.dataset.paid)];if(!tr)return;
     put("e:"+newId(),{what:"",amt:tr.amt,by:tr.from,for:[tr.to],pay:true});render();return;
@@ -340,8 +343,12 @@ $("main").addEventListener("submit",e=>{
   }
   if(e.target.id==="pf"){
     const name=$("pn").value.trim();if(!name){$("pn").focus();return}
+    // Same rules as the server, so a typo gets caught here instead of quietly dropped.
+    const bad=[["pv",/^@?[A-Za-z0-9_-]{2,30}$/,"That Venmo name doesn't look right."],["pc",/^\$?[A-Za-z][A-Za-z0-9_]{0,19}$/,"That Cash App name doesn't look right."],["pz",v=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)||(/^\+?[\d\s().-]{7,20}$/.test(v)&&v.replace(/\D/g,"").length>=10),"Zelle needs a phone number or email."]]
+      .find(([id,re])=>{const v=$(id)?.value.trim();return v&&!(typeof re==="function"?re(v):re.test(v))});
+    if(bad){status(bad[2]);$(bad[0]).focus();return}
     const id=pform.id||newId();
-    put("p:"+id,{name,venmo:$("pv")?$("pv").value.trim().replace(/^[@$]/,""):(pform.venmo||""),cash:$("pc")?$("pc").value.trim().replace(/^[@$]/,""):(pform.cash||"")});
+    put("p:"+id,{name,venmo:$("pv")?$("pv").value.trim().replace(/^[@$]/,""):(pform.venmo||""),cash:$("pc")?$("pc").value.trim().replace(/^[@$]/,""):(pform.cash||""),zelle:$("pz")?$("pz").value.trim():(pform.zelle||"")});
     pform=null;render();
   }
 });

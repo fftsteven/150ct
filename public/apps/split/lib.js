@@ -88,6 +88,8 @@ function payLinks(p,amt,cur,note){
   if(p.cash)out.push(["Cash App","https://cash.app/"+"$"+encodeURIComponent(p.cash)+"/"+a]);
   return out;
 }
+// How someone takes money, for text: ["Venmo @bo", "Cash App $bo", "Zelle 555 123 4567"].
+const payText=p=>[p.venmo&&"Venmo @"+p.venmo,p.cash&&"Cash App $"+p.cash,p.zelle&&"Zelle "+p.zelle].filter(Boolean);
 const newId=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toString(36)).join("");
-window.S={receipt,esc,copyText,fmtDay,money,cents,plain,merge,gone,people,expenses,shares,balances,settle,payLinks,newId,step};
+window.S={receipt,esc,copyText,fmtDay,money,cents,plain,merge,gone,people,expenses,shares,balances,settle,payLinks,payText,newId,step};
 })();

@@ -47,7 +47,7 @@ test("anyone adds, edits and deletes expenses; newest wins; bad input refused", 
   await send(slug, B, { "e:x1": { what: "Gas", amt: 6000, by: "p1", for: ["p1", "p2"] }, "p:n1": { name: "Dee", cash: "$dee" } });
   let { m } = await tab(slug);
   assert.deepEqual([m["e:x1"].amt, m["e:x1"].for], [6000, ["p1", "p2"]]);
-  assert.deepEqual(m["p:n1"], { name: "Dee", venmo: "", cash: "dee" });
+  assert.deepEqual(m["p:n1"], { name: "Dee", venmo: "", cash: "dee", zelle: "" });
   await tick();
   await send(slug, A, { "e:x1": null });
   ({ m } = await tab(slug));
@@ -100,4 +100,15 @@ test("extras: come off the top, rest split evenly, can't exceed the total", asyn
   await send(slug, A, { "e:x": { what: "Bar", amt: 6800, by: "p1", for: ["p1", "p2", "p3"], add: { p2: 800, p9: 100, p3: 0 } } });
   const { m } = await tab(slug);
   assert.deepEqual(m["e:x"].add, { p2: 800 });
+});
+
+test("zelle: phone or email kept, junk dropped; pay text lists every way", async () => {
+  const { slug } = await make({ people: [{ name: "Ana", zelle: "(555) 123-4567" }, { name: "Bo", zelle: "bo@x.com" }, { name: "Cy", zelle: "12345" }] });
+  const { ev } = await tab(slug);
+  assert.deepEqual(ev.people.map((p) => p.zelle), ["(555) 123-4567", "bo@x.com", ""]);
+  await send(slug, A, { "p:p3": { name: "Cy", venmo: "@cy", zelle: "cy@y.org" } });
+  const { m } = await tab(slug);
+  assert.deepEqual(m["p:p3"], { name: "Cy", venmo: "cy", cash: "", zelle: "cy@y.org" });
+  assert.deepEqual(S.payText({ venmo: "cy", cash: "cyc", zelle: "cy@y.org" }), ["Venmo @cy", "Cash App $cyc", "Zelle cy@y.org"]);
+  assert.deepEqual(S.payText({ name: "x" }), []);
 });
