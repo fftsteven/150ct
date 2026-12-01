@@ -121,7 +121,7 @@ function route(u){
 }
 window.__NAV=function(u){stack.push(__ORIGIN+__ROUTE.path+__ROUTE.search);route(u)};
 // No Google key in the preview: /api/places answers from a few sample places so search can be tried.
-var SAMPLE=[["Sonoratown","208 E 8th St, Los Angeles"],["Loqui","8830 Washington Blvd, Culver City"],["Holbox","3655 S Grand Ave, Los Angeles"],["Park's BBQ","955 S Vermont Ave, Los Angeles"],["Kato","777 S Alameda St, Los Angeles"],["Bavel","500 Mateo St, Los Angeles"],["Guelaguetza","3014 W Olympic Blvd, Los Angeles"],["Langer's Deli","704 S Alvarado St, Los Angeles"]].map(function(p,i){return {id:"sample_place_"+i,name:p[0],area:p[1]}});
+var SAMPLE=[["Sonoratown","208 E 8th St, Los Angeles"],["Loqui","8830 Washington Blvd, Culver City"],["Holbox","3655 S Grand Ave, Los Angeles"],["Park's BBQ","955 S Vermont Ave, Los Angeles"],["Kato","777 S Alameda St, Los Angeles"],["Bavel","500 Mateo St, Los Angeles"],["Guelaguetza","3014 W Olympic Blvd, Los Angeles"],["Langer's Deli","704 S Alvarado St, Los Angeles"],["Rancho Park Golf Course","10460 W Pico Blvd, Los Angeles"]].map(function(p,i){return {id:"sample_place_"+i,name:p[0],area:p[1]}});
 // Sample cities for Time zones (live search covers every city).
 var CITIES=[["Los Angeles","CA, USA","America/Los_Angeles"],["New York","NY, USA","America/New_York"],["Chicago","IL, USA","America/Chicago"],["Austin","TX, USA","America/Chicago"],["Denver","CO, USA","America/Denver"],["Honolulu","HI, USA","Pacific/Honolulu"],["Toronto","ON, Canada","America/Toronto"],["Mexico City","Mexico","America/Mexico_City"],["São Paulo","Brazil","America/Sao_Paulo"],["London","UK","Europe/London"],["Paris","France","Europe/Paris"],["Berlin","Germany","Europe/Berlin"],["Dubai","United Arab Emirates","Asia/Dubai"],["Mumbai","India","Asia/Kolkata"],["Singapore","Singapore","Asia/Singapore"],["Manila","Philippines","Asia/Manila"],["Seoul","South Korea","Asia/Seoul"],["Busan","South Korea","Asia/Seoul"],["Tokyo","Japan","Asia/Tokyo"],["Sydney","NSW, Australia","Australia/Sydney"],["Auckland","New Zealand","Pacific/Auckland"]].map(function(c,i){return {id:"sample_city_"+i,name:c[0],area:c[1],zone:c[2]}});
 function samplePlaces(x){
@@ -135,9 +135,19 @@ function samplePlaces(x){
   else body={results:SAMPLE.filter(function(s){return s.name.toLowerCase().indexOf(q)>=0||s.area.toLowerCase().indexOf(q)>=0}).slice(0,5)};
   return new Response(JSON.stringify(body),{headers:{"content-type":"application/json"}});
 }
+// No GolfCourseAPI key in the preview: one sample course with made-up tees so the tee picker can be tried.
+function sampleGolf(x){
+  var SI=[7,1,15,11,3,17,9,13,5,8,2,16,12,4,18,10,14,6],PAR=[4,5,4,3,4,4,3,4,5,4,4,3,5,4,4,3,4,4];
+  var tee=function(n,g,r,sl,y,fr,fs){return {name:n,g:g,rating:r,slope:sl,yards:y,holes:18,par:PAR,si:SI,fr:fr,fs:fs}};
+  var body=x.searchParams.get("id")
+    ?{course:{id:"sample01",name:"Sample Golf Course (preview data)",area:"Los Angeles, CA",tees:[tee("Blue","m",71.2,128,6585,35.6,127),tee("White","m",69.8,124,6210,34.9,122),tee("Red","f",72.4,126,5640,36.1,124)]}}
+    :{courses:[{id:"sample01",name:"Sample Golf Course (preview data)",area:"Los Angeles, CA"}]};
+  return new Response(JSON.stringify(body),{headers:{"content-type":"application/json"}});
+}
 window.__FETCH=async function(u,o){
   o=o||{};
   var x=new URL(u,__ORIGIN);if(x.pathname==="/api/places")return samplePlaces(x);
+  if(x.pathname==="/api/golf")return sampleGolf(x);
   var r=await API.handle(new Request(new URL(u,__ORIGIN),{method:o.method||"GET",headers:o.headers,body:o.body}));
   API.save();return r;
 };

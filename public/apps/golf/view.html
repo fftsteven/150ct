@@ -184,6 +184,7 @@ function renderEvent(){
     where&&`<div><b>Where</b><span>${esc(where)}</span></div>`,
     ev.date&&`<div><b>When</b><span>${esc(fmtDay(ev.date))}</span></div>`,
     `<div><b>Holes</b><span>${ev.holes}</span></div>`,
+    ev.tee&&`<div><b>Tees</b><span>${esc(ev.tee)}</span></div>`,
   ].filter(Boolean).join("");
   $("main").hidden=false;
 }

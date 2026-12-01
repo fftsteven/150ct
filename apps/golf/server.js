@@ -3,7 +3,7 @@
 // sees the same card and leaderboard. Last write wins per box.
 //
 // data  { title, course, date, holes: 9 | 18, par: [3..6] x holes, players: [{ id, name, hcp }],
-//         rating, slope, si, skins, np }
+//         tee, rating, slope, si, skins, np }   tee: the tees' name when picked from the course lookup.
 //       hcp: handicap index (one decimal, negative for a plus handicap) or null. rating/slope: the tees'
 //       course rating and slope from the scorecard, or null. si: each hole's handicap (stroke index,
 //       1 = hardest) or null, only kept when every hole has a different one. np: next player number,
@@ -60,7 +60,7 @@ export default {
     const title = str(input.title, 80) || course.split(",")[0].trim() || "Golf round";
     const rating = tenth(input.rating, 20, 90), slope = intIn(blank(input.slope) ? null : Number(input.slope), 55, 155);
     const si = cleanSi(input.si, holes);
-    return [{ title, course, date, holes, par, players, rating, slope, si, skins: input.skins === true, np }, null];
+    return [{ title, course, tee: str(input.tee, 30), date, holes, par, players, rating, slope, si, skins: input.skins === true, np }, null];
   },
 
   eventDate: (data) => data.date || today(),
