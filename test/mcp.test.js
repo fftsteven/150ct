@@ -94,6 +94,9 @@ test("golf scorecard: players, pars and handicaps, no scores", async () => {
   assert.deepEqual(d.par.slice(0, 4), [4, 4, 3, 4]);
   assert.equal(d.skins, true);
   assert.ok((await call("create_golf_scorecard", { players: [] })).isError);
+  const h = await call("create_golf_scorecard", { players: ["Ana"], handicaps: [12.4], courseRating: 71.2, slope: 128, holes: 9, holeHandicaps: [7, 1, 15, 11, 3, 17, 9, 13, 5] });
+  const hd = (await get("/api/links?slug=" + slugOf(h.structuredContent.guestLink))).link.data;
+  assert.deepEqual([hd.players[0].hcp, hd.rating, hd.slope, hd.si], [12.4, 71.2, 128, [7, 1, 15, 11, 3, 17, 9, 13, 5]]);
 });
 
 test("expense split: people and currency, no expenses", async () => {

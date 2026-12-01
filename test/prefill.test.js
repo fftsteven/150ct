@@ -67,6 +67,11 @@ test("squares, golf, split", () => {
   assert.equal(g.holes, 9); assert.equal(g.skins, true); assert.equal(g.hcp, true);
   assert.deepEqual(g.par, [4, 4, 3, 5, 4, 4, 3, 4, 5], "repeated pars kept");
   assert.equal(P.read("golf", "?holes=12&par=4,4"), null, "bad holes and pars dropped");
+  const h = P.read("golf", "?players=Ana:12.4,Bo:%2B2&rating=71.2&slope=128&hcps=7,1,15,11,3,17,9,13,5");
+  assert.deepEqual(h.players, [{ name: "Ana", hcp: 12.4 }, { name: "Bo", hcp: -2 }]);
+  assert.equal(h.rating, 71.2); assert.equal(h.slope, 128); assert.equal(h.hcp, true);
+  assert.deepEqual(h.si, [7, 1, 15, 11, 3, 17, 9, 13, 5]);
+  assert.equal(P.read("golf", "?players=Ana&slope=300&hcps=1,1,2,3,4,5,6,7,8").si, undefined, "repeated hole handicaps dropped");
   const s = P.read("split", qs({ title: "Tahoe", people: "Me,Sam,Jo", cur: "eur" }), ["USD", "EUR"]);
   assert.deepEqual(s, { title: "Tahoe", people: ["Me", "Sam", "Jo"], cur: "EUR" });
   assert.equal(P.read("split", "?cur=BTC", ["USD"]), null);

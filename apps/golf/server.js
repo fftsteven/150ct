@@ -3,7 +3,12 @@
 // sees the same card and leaderboard. Last write wins per box.
 //
 // data  { title, course, date, holes: 9 | 18, par: [3..6] x holes, players: [{ id, name, hcp }],
-//         skins, np }   hcp: handicap strokes or null. np: next player number, so ids never repeat.
+//         rating, slope, si, skins, np }
+//       hcp: handicap index (one decimal, negative for a plus handicap) or null. rating/slope: the tees'
+//       course rating and slope from the scorecard, or null. si: each hole's handicap (stroke index,
+//       1 = hardest) or null, only kept when every hole has a different one. np: next player number,
+//       so ids never repeat. The page turns index + rating/slope into a course handicap and puts the
+//       strokes on the hardest holes (lib.js).
 // row   { s: { "<playerId>:<hole>": [strokes | null, at], "par:<hole>": [3..6, at] } }   the boxes this browser
 //       last set. Par starts as data.par (4 unless the host or an AI app set it) and anyone can change it on the hole.
 //       A page merges every row and the newest `at` for each box wins. null clears a box.
@@ -15,6 +20,15 @@ const KEY_RE = /^(p\d{1,3}|par):(\d{1,2})$/;
 
 const today = () => new Date().toISOString().slice(0, 10);
 const intIn = (v, lo, hi) => { const n = Number(v); return Number.isInteger(n) && n >= lo && n <= hi ? n : null; };
+const blank = (v) => v == null || String(v).trim() === "";
+// One decimal, inside the range, or null.
+const tenth = (v, lo, hi) => { if (blank(v)) return null; const n = Math.round(Number(v) * 10) / 10; return Number.isFinite(n) && n >= lo && n <= hi ? n : null; };
+// Hole handicaps: one per hole, 1 to 18, no repeats. Anything less and strokes are spread evenly instead.
+function cleanSi(raw, holes) {
+  if (!Array.isArray(raw)) return null;
+  const si = Array.from({ length: holes }, (_, i) => intIn(raw[i], 1, 18));
+  return si.every((n) => n != null) && new Set(si).size === holes ? si : null;
+}
 
 function cleanPlayers(raw, prev) {
   const known = new Set((prev?.players || []).map((p) => p.id));
@@ -24,7 +38,7 @@ function cleanPlayers(raw, prev) {
     const name = str(typeof p === "string" ? p : p?.name, 24);
     if (!name) continue;
     const id = typeof p === "object" && known.has(p?.id) && !players.some((x) => x.id === p.id) ? p.id : "p" + np++;
-    const h = typeof p === "object" && p?.hcp !== "" && p?.hcp != null ? intIn(Math.round(Number(p.hcp)), -10, 54) : null;
+    const h = typeof p === "object" ? tenth(p?.hcp, -10, 54) : null;
     players.push({ id, name, hcp: h });
   }
   return [players, np];
@@ -44,7 +58,9 @@ export default {
     const d = str(input.date, 10);
     const date = DAY_RE.test(d) && !isNaN(Date.parse(d)) ? d : prev?.date || today();
     const title = str(input.title, 80) || course.split(",")[0].trim() || "Golf round";
-    return [{ title, course, date, holes, par, players, skins: input.skins === true, np }, null];
+    const rating = tenth(input.rating, 20, 90), slope = intIn(blank(input.slope) ? null : Number(input.slope), 55, 155);
+    const si = cleanSi(input.si, holes);
+    return [{ title, course, date, holes, par, players, rating, slope, si, skins: input.skins === true, np }, null];
   },
 
   eventDate: (data) => data.date || today(),

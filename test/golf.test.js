@@ -76,3 +76,44 @@ test("anyone sets a hole's par during play, newest wins", async () => {
   assert.deepEqual(ev.par, Array(9).fill(4), "the link's own par stays the default");
   assert.deepEqual(sc, { "par:3": 4, "p1:3": 3 }, "hole 12 doesn't exist on a 9 hole card");
 });
+
+test("handicap index, rating, slope and hole handicaps are kept; bad ones dropped", async () => {
+  const { j } = await call("POST", "/api/links", { type: "golf", data: {
+    players: [{ name: "Ana", hcp: "12.44" }, { name: "Bo", hcp: -2 }, { name: "Cy", hcp: 99 }], holes: 9,
+    rating: "35.6", slope: "128", si: [7, 1, 15, 11, 3, 17, 9, 13, 5],
+  } });
+  let { ev } = await card("?slug=" + j.slug);
+  assert.deepEqual(ev.players.map((p) => p.hcp), [12.4, -2, null]);
+  assert.deepEqual([ev.rating, ev.slope, ev.si], [35.6, 128, [7, 1, 15, 11, 3, 17, 9, 13, 5]]);
+  const r2 = await call("POST", "/api/links", { type: "golf", data: { players: ["Ana"], slope: 30, rating: "", si: [1, 1, 2] } });
+  ({ ev } = await card("?slug=" + r2.j.slug));
+  assert.deepEqual([ev.rating, ev.slope, ev.si], [null, null, null]);
+});
+
+test("course handicap and strokes by hole (page math)", async () => {
+  globalThis.window = {};
+  await import("../public/apps/golf/lib.js");
+  const G = globalThis.window.G;
+  const si = [7, 1, 15, 11, 3, 17, 9, 13, 5, 8, 2, 16, 12, 4, 18, 10, 14, 6];
+  const ev = { holes: 18, par: Array(18).fill(4), rating: 71.2, slope: 130, si,
+    players: [{ id: "a", hcp: 12.4 }, { id: "b", hcp: -2 }, { id: "c", hcp: null }, { id: "d", hcp: 30 }] };
+  assert.deepEqual(ev.players.map((p) => G.courseHcp(ev, p)), [13, -3, null, 34], "index x slope/113 + (rating - par)");
+  const per = (p) => Array.from({ length: 18 }, (_, i) => G.strokesFor(ev, p, i + 1));
+  assert.deepEqual(per(ev.players[0]).map((n, i) => n ? si[i] : 0).filter(Boolean).sort((x, y) => x - y), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13], "strokes on the 13 hardest");
+  assert.deepEqual(per(ev.players[1]).map((n, i) => n ? [si[i], n] : 0).filter(Boolean).sort((x, y) => x[0] - y[0]), [[16, -1], [17, -1], [18, -1]], "plus gives back on the easiest");
+  assert.equal(per(ev.players[3]).filter((n) => n === 2).length, 16, "34 strokes: everything once, 16 hardest twice");
+  // Net: Ana pars every hole, gets 13 strokes, so net -13; Bo pars, gives 3 back, net +3.
+  const sc = {};
+  for (let h = 1; h <= 18; h++) { sc["a:" + h] = 4; sc["b:" + h] = 4; }
+  const t = G.totals({ ...ev, players: ev.players.slice(0, 2) }, sc);
+  assert.deepEqual(t.map((x) => [x.toPar, x.net, x.netStrokes]), [[0, -13, 59], [0, 3, 75]]);
+  // Net skins: all par, so gross is all ties. Net, Ana wins her 13 stroke holes and the 3 where Bo gives one back, plus the 2 carried.
+  const two = { ...ev, players: ev.players.slice(0, 2) };
+  assert.equal(G.skins(two, sc).won.a, undefined);
+  assert.equal(G.skins(two, sc, true).won.a, 18);
+  // No slope: index used as is; 9 holes halves it. No hole handicaps: spread over holes played.
+  assert.equal(G.courseHcp({ holes: 18, par: [], players: [] }, { hcp: 12.4 }), 12);
+  assert.equal(G.courseHcp({ holes: 9, par: [], players: [] }, { hcp: 12.4 }), 6);
+  const plain = { holes: 18, par: Array(18).fill(4), players: [{ id: "a", hcp: 18 }] };
+  assert.equal(G.totals(plain, { "a:1": 5, "a:2": 5 })[0].net, 0);
+});
