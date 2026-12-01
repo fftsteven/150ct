@@ -98,16 +98,22 @@ const TOOLS={
     return done({title:text(q,["title","name"],80),top:text(q,["top","team1","home"],30),side:text(q,["side","team2","away"],30),
       cost:text(q,["cost","price"],30),date:dateOf(q,"date")});
   },
-  // players=Steven:12,Dan (name, then an optional handicap after a colon)
+  // players=Steven:12.4,Dan,Priya:+2 (name, then an optional handicap index after a colon; -2 or %2B2 is a plus handicap)
+  // rating=71.2&slope=128 (the tees), hcps=7,1,15,... (each hole's handicap, the HCP row on the scorecard)
   golf(q){
+    const tenth=(v,min,max)=>{const s=String(v??"").trim();if(!/^[+-]?\d+(\.\d)?$/.test(s))return null;const n=Math.round(+s*10)/10;return n>=min&&n<=max?n:null};
     const players=list(q,["players","names"],24,40).map(s=>{
-      const m=s.match(/^(.*?)\s*:\s*(-?\d+)$/);const hcp=m?int(m[2],-10,54):null;
+      const m=s.match(/^(.*?)\s*:\s*([+-]?\d+(?:\.\d)?)$/);
+      const hcp=m?tenth(m[2].startsWith("+")?"-"+m[2].slice(1):m[2],-10,54):null;
       return {name:clean(m?m[1]:s,24),hcp};
     }).filter(p=>p.name);
     const holes=int(raw(q,"holes"),9,18);
     const par=list(q,"par",18,2,false).map(v=>int(v,3,6));
+    const si=list(q,["hcps","si","holehcp"],18,2,false).map(v=>int(v,1,18));
+    const rating=tenth(raw(q,"rating"),20,90),slope=int(raw(q,"slope"),55,155);
     return done({course:text(q,["course","where"],120),date:dateOf(q,"date"),holes:holes===9||holes===18?holes:null,
-      players,skins:yes(raw(q,"skins"))||null,hcp:players.some(p=>p.hcp!=null)||null,
+      players,skins:yes(raw(q,"skins"))||null,hcp:players.some(p=>p.hcp!=null)||rating!=null||slope!=null||null,
+      rating,slope,si:(si.length===9||si.length===18)&&si.every(n=>n!=null)&&new Set(si).size===si.length?si:null,
       par:(par.length===9||par.length===18)&&par.every(p=>p!=null)?par:null});
   },
   split(q,curs){

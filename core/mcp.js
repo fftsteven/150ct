@@ -169,7 +169,7 @@ const TOOLS = [
   {
     name: "create_golf_scorecard",
     title: "Make a shared golf scorecard",
-    description: "Make one golf scorecard for a group round. Anyone with the link taps in scores hole by hole and everyone sees the same card and a live leaderboard to par. Optional handicaps for net scores and optional skins. This tool doesn't enter any scores, and 150ct never handles money. Use for a golf outing, a weekend round with friends, a skins game or a group scorecard.",
+    description: "Make one golf scorecard for a group round. Anyone with the link taps in scores hole by hole and everyone sees the same card and a live leaderboard to par. Optional handicaps for net scores: each player's handicap index, plus the tees' course rating, slope and hole handicaps from the scorecard if the user has them, turn into strokes on the right holes. Optional skins, gross or net. This tool doesn't enter any scores, and 150ct never handles money. Use for a golf outing, a weekend round with friends, a skins game or a group scorecard.",
     inputSchema: {
       type: "object",
       properties: {
@@ -178,14 +178,17 @@ const TOOLS = [
         date: { ...DATE, description: "Day of the round, YYYY-MM-DD (optional, defaults to today)" },
         holes: { type: "integer", enum: [9, 18], description: "9 or 18 (default 18)" },
         par: { type: "array", items: { type: "integer", minimum: 3, maximum: 6 }, maxItems: 18, description: "Par for each hole in order (optional, defaults to 4 for every hole). Only use pars the user gave." },
-        handicaps: { type: "array", items: { type: "integer", minimum: -10, maximum: 54 }, maxItems: 24, description: "Handicap for each player, same order as players (optional, only if the user gave them)" },
+        handicaps: { type: "array", items: { type: "number", minimum: -10, maximum: 54 }, maxItems: 24, description: "Handicap index for each player, same order as players, like 12.4; negative for a plus handicap (optional, only if the user gave them; never look one up)" },
+        courseRating: { type: "number", minimum: 20, maximum: 90, description: "Course rating of the tees they're playing, like 71.2 (optional, only if the user gave it)" },
+        slope: { type: "integer", minimum: 55, maximum: 155, description: "Slope rating of the tees, like 128 (optional, only if the user gave it)" },
+        holeHandicaps: { type: "array", items: { type: "integer", minimum: 1, maximum: 18 }, maxItems: 18, description: "Each hole's handicap (stroke index, the HCP row on the scorecard) in hole order, no repeats (optional, only if the user gave them)" },
         skins: { type: "boolean", description: "Count skins (optional)" },
       },
       required: ["players"],
     },
     app: "golf",
     data: (a) => ({
-      ...pick(a, "course", "date", "holes", "par"), skins: a.skins === true,
+      ...pick(a, "course", "date", "holes", "par", "slope"), rating: a.courseRating, si: a.holeHandicaps, skins: a.skins === true,
       players: list(a.players).map((n, i) => ({ name: n, hcp: list(a.handicaps)[i] ?? null })),
     }),
   },

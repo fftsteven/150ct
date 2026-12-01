@@ -103,7 +103,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <tr><td>create_date_poll</td><td>When works poll with days or hours. Guests tap when they're free.</td></tr>
     <tr><td>create_gift_exchange</td><td>Draws Secret Santa names. Each person taps their name to see who they're buying for. Nobody sees the pairs, including the AI.</td></tr>
     <tr><td>create_registry</td><td>Gift list from any store. Guests tap a gift so nothing is bought twice.</td></tr>
-    <tr><td>create_golf_scorecard</td><td>Shared golf scorecard. Anyone in the group taps in scores, live leaderboard, optional handicaps and skins.</td></tr>
+    <tr><td>create_golf_scorecard</td><td>Shared golf scorecard. Anyone in the group taps in scores, live leaderboard, optional handicaps (index, rating, slope, hole handicaps) and skins.</td></tr>
     <tr><td>create_expense_split</td><td>Shared tab for a trip or dinner. Anyone adds what they paid, it shows who owes who in the fewest payments. No money handled.</td></tr>
     <tr><td>create_squares</td><td>Football squares grid. Guests tap their own squares, the host locks it to draw the numbers. No money handled.</td></tr>
     <tr><td>compare_time_zones</td><td>Shows one day in several cities' local times: converts a time, or lists the hours everyone is awake. Returns a link, stores nothing. Read only.</td></tr>
@@ -125,7 +125,7 @@ footer nav a{min-height:32px;display:inline-flex;align-items:center}
     <tr><td><a href="/gift">Gift exchange</a><br><code>150ct.com/gift</code></td><td>title, names (list), budget, date, apart (pairs who shouldn&#x27;t draw each other, Name/Name, comma separated)</td></tr>
     <tr><td><a href="/registry">Registry</a><br><code>150ct.com/registry</code></td><td>title, address, date, note, surprise (1), gifts (list; each is a name, optionally name~price~link; separate gifts with | when using links)</td></tr>
     <tr><td><a href="/squares">Squares</a><br><code>150ct.com/squares</code></td><td>title, top (team across the top), side (team down the side), cost (display only), date</td></tr>
-    <tr><td><a href="/golf">Scorecard</a><br><code>150ct.com/golf</code></td><td>course, date, holes (18 or 9), players (list; Name:handicap turns on handicaps), skins (1), par (9 or 18 numbers)</td></tr>
+    <tr><td><a href="/golf">Scorecard</a><br><code>150ct.com/golf</code></td><td>course, date, holes (18 or 9), players (list; Name:index turns on handicaps, -2 for a plus handicap), rating and slope (the tees), hcps (each hole's handicap, 9 or 18 numbers), skins (1), par (9 or 18 numbers)</td></tr>
     <tr><td><a href="/split">Split</a><br><code>150ct.com/split</code></td><td>title, people (list), date, cur (USD, CAD, EUR, GBP, AUD, MXN, JPY, KRW or INR)</td></tr>
     <tr><td><a href="/tz">Time zones</a><br><code>150ct.com/tz</code></td><td>cities (list), names (list, same order as cities), date</td></tr>
     <tr><td><a href="/grams">To Grams</a><br><code>150ct.com/grams</code></td><td>ing (ingredient), recipe (list of ingredient:amount:unit; units cup, tbsp, tsp; amounts like 2, 0.5, 1/2 or 1 1/2). Ingredients: flour, bread, wheat, sugar, brown, powdered, butter, oil, milk, water, cream, yogurt, honey, maple, oats, rice, cocoa, chips, pb, cornstarch, salt</td></tr>

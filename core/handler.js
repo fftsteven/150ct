@@ -9,6 +9,7 @@
 // DELETE /api/responses?slug=&id=                    host only (gift: &k=<name key>)
 // GET    /api/unfurl?u=<google maps link>  -> { name }
 // GET    /api/places?q=|id=&s=             Google Places search (see core/places.js)
+// GET    /api/golf?q=&area= | ?id=         golf course tees, ratings and hole handicaps (see core/golfcourses.js)
 // POST   /api/mcp  (public at /mcp)        MCP server for AI apps (see core/mcp.js)
 //
 // Host key travels in the x-host-key header.
@@ -19,6 +20,7 @@ import { limited } from "./ratelimit.js";
 import { unfurl, isMapsUrl } from "./unfurl.js";
 import { placesKey, autocomplete, details } from "./places.js";
 import { mcp } from "./mcp.js";
+import { courseKey, searchCourses, getCourse } from "./golfcourses.js";
 import {
   loadLink, isHostOf, createLink, updateLink, deleteLink, loadResponses, saveResponse,
   removeResponse, publicLink, maskResponses, RESPONDER_RE,
@@ -136,6 +138,19 @@ async function placesRoute(request, q) {
   }
 }
 
+async function golfRoute(request, q) {
+  const key = courseKey();
+  if (!key) return json(501, { error: "Course lookup isn't set up." });
+  if (await limited(request, "golf", 120)) return json(429, { error: "Too many lookups. Set the course up by hand." });
+  try {
+    if (q.get("id")) return json(200, { course: await getCourse(q.get("id"), key) });
+    return json(200, { courses: await searchCourses(q.get("q"), q.get("area") || "", key) });
+  } catch (e) {
+    console.error(e);
+    return json(502, { error: "Course lookup isn't working right now." });
+  }
+}
+
 export async function handle(request) {
   try {
     const url = new URL(request.url);
@@ -144,6 +159,7 @@ export async function handle(request) {
     if (url.pathname === "/api/responses") return await responses(request, url.searchParams, hostKey);
     if (url.pathname === "/api/unfurl") return await unfurlRoute(request, url.searchParams);
     if (url.pathname === "/api/places") return await placesRoute(request, url.searchParams);
+    if (url.pathname === "/api/golf") return await golfRoute(request, url.searchParams);
     if (url.pathname === "/api/mcp") return await mcp(request);
     return json(404, { error: "Not found" });
   } catch (e) {
