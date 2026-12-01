@@ -53,6 +53,14 @@
 .tees .lbl{font-weight:600;font-size:14px}
 .hcpset{display:grid;gap:14px;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:14px;margin-top:-12px}
 .hcpset[hidden]{display:none}
+.hcpset .manual{display:grid;gap:14px}
+.hcpset .manual[hidden],.hcpsum[hidden]{display:none}
+.hcpsum{margin:0;font-size:15px}
+.linkish{all:unset;cursor:pointer;color:var(--hero);font-weight:600;text-decoration:underline}
+.sid summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;list-style:none}
+.sid summary::-webkit-details-marker{display:none}
+.sid summary::after{content:"+";margin-left:auto;font:700 18px Silkscreen,monospace;color:var(--mute)}
+.sid[open] summary::after{content:"\2212"}
 .hcpset .two{gap:10px;grid-template-columns:1fr 1fr}
 .sis small{font-size:11px;color:var(--mute);text-align:center;line-height:1}
 .sis{display:grid;gap:6px}
@@ -131,12 +139,15 @@
       </details>
       <label class="check" for="useHcp"><input type="checkbox" id="useHcp"><span><b>Handicaps</b><span class="hint">Add each player's handicap index to see net scores too.</span></span></label>
       <div class="hcpset" id="hcpset" hidden>
+        <p class="hcpsum" id="hcpSum" hidden><span id="hcpSumT"></span> <button class="linkish" type="button" id="hcpEdit">Edit</button></p>
+        <div class="manual" id="hcpManual">
         <div class="two">
           <div class="f"><label for="rating">Course rating</label><input id="rating" type="number" inputmode="decimal" step="0.1" min="20" max="90" placeholder="71.2"></div>
           <div class="f"><label for="slope">Slope</label><input id="slope" type="number" inputmode="numeric" min="55" max="155" placeholder="128"></div>
         </div>
-        <div class="f"><span style="font-weight:600">Hole handicaps</span><div class="sis" id="sis"></div></div>
-        <p class="hint" id="hcpHint">All optional, off the scorecard for your tees. Rating and slope turn each index into the strokes they get today. Hole handicaps (the HCP row) put those strokes on the hardest holes. Leave them blank and strokes are spread evenly.</p>
+        <details class="sid" id="sid"><summary>Hole handicaps <span class="hint" style="font-weight:400">· optional</span></summary><div class="sis" id="sis"></div></details>
+        <p class="hint" id="hcpHint">Optional, off the scorecard for your tees. Rating and slope turn each index into the strokes they get today. Hole handicaps (the HCP row) put those strokes on the hardest holes. Leave them blank and strokes are spread evenly.</p>
+        </div>
       </div>
       <label class="check" for="skins"><input type="checkbox" id="skins"><span><b>Skins</b><span class="hint">Lowest score on a hole wins it. Ties carry over to the next hole. Just a count, 150ct doesn't handle money.</span></span></label>
       <div class="linkrow"><button class="btn" id="submit" type="submit">Make the scorecard</button><span class="status" id="status" aria-live="polite" style="margin:0"></span></div>
@@ -170,7 +181,7 @@ function drawTees(msg){
     h+=`<span class="lbl">Tees</span><div class="chips">${course.tees.map((t,i)=>`<button type="button" data-tee="${i}" aria-pressed="${tee===t}"><span>${esc(t.name)}${t.g==="f"?" (W)":""}</span><small>${[t.rating&&t.slope?t.rating+" / "+t.slope:"",t.yards?fmtN(t.yards)+" yds":""].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>`;
     h+=`<p class="hint" style="margin:0">${tee?`Par${tee.si?", hole handicaps":""}${tee.rating?", rating and slope":""} filled in from the ${esc(tee.name)} tees.`:"Pick your tees to fill in par, hole handicaps, rating and slope."} Course data from GolfCourseAPI.</p>`;
   }else if(course)h+=`<p class="hint" style="margin:0">No tee data for this course. Set par below if you want.</p>`;
-  box.innerHTML=h;box.hidden=false;
+  box.innerHTML=h;box.hidden=false;if(typeof drawHcpSet==="function")drawHcpSet();
 }
 async function findCourse(name,area){
   const my=++lookSeq;found=[];course=null;tee=null;keptTee="";
@@ -199,7 +210,7 @@ function applyTee(){
   const nine=n===9&&tee.holes===18;
   $("rating").value=(nine&&tee.fr?tee.fr:tee.rating)??"";
   $("slope").value=(nine&&tee.fs?tee.fs:tee.slope)??"";
-  drawHoles();
+  manualOpen=false;drawHoles();drawHcpSet();
 }
 $("tees").addEventListener("click",e=>{
   const c=e.target.closest("[data-cid]");if(c){course=null;tee=null;openCourse(c.dataset.cid);drawTees();return}
@@ -250,7 +261,7 @@ const NEXT={4:5,5:3,3:4,6:4};
 function drawPars(){
   const nine=(start,label)=>`<div class="nine"><span>${label}</span>${Array.from({length:9},(_,i)=>{const h=start+i,p=par[h-1];return `<button class="ph p${p}" type="button" data-h="${h}" aria-label="Hole ${h}, par ${p}"><small>${h}</small><b>${p}</b></button>`}).join("")}</div>`;
   $("pars").innerHTML=nine(1,"Out")+(holes===18?nine(10,"In"):"");
-  $("parTot").textContent="· par "+par.slice(0,holes).reduce((a,b)=>a+b,0)+(par.slice(0,holes).every(p=>p===4)?", all 4s for now":"");
+  $("parTot").textContent="· par "+par.slice(0,holes).reduce((a,b)=>a+b,0)+(tee?", from the "+tee.name+" tees":par.slice(0,holes).every(p=>p===4)?", all 4s for now":"");
 }
 $("pars").addEventListener("click",e=>{const b=e.target.closest("[data-h]");if(!b)return;const h=Number(b.dataset.h);par[h-1]=NEXT[par[h-1]]||4;drawPars()});
 // Hole handicaps, one box per hole. A repeated number turns red; only a full set without repeats is used.
@@ -265,7 +276,20 @@ function markDup(){
   ins.forEach(i=>i.classList.toggle("dup",!!i.value.trim()&&seen[i.value.trim()]>1));
 }
 $("sis").addEventListener("input",()=>{readSi();markDup()});
-const showHcp=()=>$("hcpset").hidden=!$("useHcp").checked;
+// With a tee picked, the numbers came from the course: show one line, keep the boxes behind Edit.
+let manualOpen=false;
+function drawHcpSet(){
+  $("hcpset").hidden=!$("useHcp").checked;
+  const fromTee=!!tee&&!manualOpen;
+  $("hcpSum").hidden=!fromTee;$("hcpManual").hidden=fromTee;
+  if(fromTee){
+    const bits=[$("rating").value&&"rating "+$("rating").value,$("slope").value&&"slope "+$("slope").value,tee.si?"hole handicaps set":"no hole handicaps (strokes spread evenly)"].filter(Boolean);
+    $("hcpSumT").textContent=`From the ${tee.name} tees: ${bits.join(", ")}.`;
+  }
+  if(si.slice(0,holes).some(v=>v!==""&&v!=null))$("sid").open=true;
+}
+const showHcp=drawHcpSet;
+$("hcpEdit").addEventListener("click",()=>{manualOpen=true;drawHcpSet()});
 function drawHoles(){drawPars();drawSi();$("holes").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",String(Number(b.dataset.h)===holes)))}
 $("players").addEventListener("click",e=>{
   const b=e.target.closest("[data-rm]");if(!b)return;
