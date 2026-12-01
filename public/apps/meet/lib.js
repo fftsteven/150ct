@@ -20,10 +20,13 @@ const fmtDay=(s,o={weekday:"short",month:"short",day:"numeric"})=>toDate(s).toLo
 const hourLabel=h=>{h=h%24;return `${(h+11)%12+1} ${h<12?"AM":"PM"}`};
 const shortHour=h=>{h=h%24;return `${(h+11)%12+1}${h<12?"a":"p"}`};
 const hh=h=>String(h).padStart(2,"0");
+// A day's hours as [[from,to],...]. One range is stored as [from,to], several as a list.
+const rangesOf=w=>Array.isArray(w&&w[0])?w:[w];
 function slotsOf(ev){
   if(!ev.hours)return ev.days.slice();
-  const out=[];for(const d of ev.days){const [f,t]=ev.hours[d];for(let h=f;h<t;h++)out.push(`${d}T${hh(h)}`)}return out;
+  const out=[];for(const d of ev.days)for(const [f,t] of rangesOf(ev.hours[d]))for(let h=f;h<t;h++)out.push(`${d}T${hh(h)}`);return out;
 }
 const span=(f,t)=>`${hourLabel(f)} to ${t===24?"midnight":hourLabel(t)}`;
-window.M={span,cal,esc,copyText,toDate,ymd,fmtDay,hourLabel,shortHour,hh,slotsOf};
+const spans=w=>rangesOf(w).map(r=>span(...r)).join(", ");
+window.M={rangesOf,spans,span,cal,esc,copyText,toDate,ymd,fmtDay,hourLabel,shortHour,hh,slotsOf};
 })();

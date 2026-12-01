@@ -39,3 +39,17 @@ test("hour window: slots and validation", async () => {
   const host = await call("POST", "/api/responses" + q, { id: G1, yes: ["2026-12-05T19"] }, { "x-host-key": made.hostKey });
   assert.equal(host.j.responses[G1].name, "Host");
 });
+
+test("hours with gaps: several ranges a day, merged and checked", async () => {
+  const day = "2026-12-05";
+  const mk = (w) => call("POST", "/api/links", { type: "meet", data: { days: [day], hours: { [day]: w } } });
+  const { j: made } = await mk([[18, 21], [11, 13]]);
+  const q = "?slug=" + made.slug;
+  assert.deepEqual((await call("GET", "/api/links" + q)).j.link.data.hours[day], [[11, 13], [18, 21]], "sorted");
+  const r = await call("POST", "/api/responses" + q, { id: G1, name: "Ana", yes: [`${day}T12`, `${day}T14`, `${day}T18`] });
+  assert.deepEqual(r.j.responses[G1].yes, [`${day}T12`, `${day}T18`], "gap hours aren't slots");
+  const { j: one } = await mk([[18, 21], [20, 22]]);
+  assert.deepEqual((await call("GET", "/api/links?slug=" + one.slug)).j.link.data.hours[day], [18, 22], "overlaps merge to one range");
+  assert.equal((await mk([[18, 21], [13, 12]])).status, 400, "backwards range");
+  assert.equal((await mk([[1, 2], [3, 4], [5, 6], [7, 8], [9, 10]])).status, 400, "at most 4 ranges");
+});
