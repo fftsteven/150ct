@@ -178,7 +178,7 @@ function drawTees(msg){
   if(msg)h+=`<p class="hint" style="margin:0">${esc(msg)}</p>`;
   if(found.length>1)h+=`<span class="lbl">Which course?</span><div class="chips">${found.map(c=>`<button type="button" data-cid="${esc(c.id)}" aria-pressed="${course&&course.id===c.id}"><span>${esc(c.name)}</span>${c.area?`<small>${esc(c.area)}</small>`:""}</button>`).join("")}</div>`;
   if(course&&course.tees.length){
-    h+=`<span class="lbl">Tees</span><div class="chips">${course.tees.map((t,i)=>`<button type="button" data-tee="${i}" aria-pressed="${tee===t}"><span>${esc(t.name)}${t.g==="f"?" (W)":""}</span><small>${[t.rating&&t.slope?t.rating+" / "+t.slope:"",t.yards?fmtN(t.yards)+" yds":""].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>`;
+    h+=`<span class="lbl">Tees</span><div class="chips">${course.tees.map((t,i)=>`<button type="button" data-tee="${i}" aria-pressed="${tee===t}"><span>${esc(t.name)}${t.g==="f"&&!/\(W\)$/.test(t.name)?" (W)":""}</span><small>${[t.rating&&t.slope?t.rating+" / "+t.slope:"",t.yards?fmtN(t.yards)+" yds":""].filter(Boolean).join(" · ")}</small></button>`).join("")}</div>`;
     h+=`<p class="hint" style="margin:0">${tee?`Par${tee.si?", hole handicaps":""}${tee.rating?", rating and slope":""} filled in from the ${esc(tee.name)} tees.`:"Pick your tees to fill in par, hole handicaps, rating and slope."} Course data from GolfCourseAPI.</p>`;
   }else if(course)h+=`<p class="hint" style="margin:0">No tee data for this course. Set par below if you want.</p>`;
   box.innerHTML=h;box.hidden=false;if(typeof drawHcpSet==="function")drawHcpSet();
