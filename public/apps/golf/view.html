@@ -37,6 +37,7 @@
 .hh .nav:disabled{opacity:.3;cursor:default}
 .hh div{text-align:center}
 .hh h2{margin:0;font-size:30px}
+.hm{font-size:13px;color:var(--mute);margin-top:4px;min-height:1em}
 .pp{display:inline-flex;align-items:center;gap:6px;margin-top:6px;font:700 13px Silkscreen,monospace;color:var(--mute)}
 .pp button{width:40px;height:36px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;font:700 15px Silkscreen,monospace}
 .pp button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
@@ -86,6 +87,15 @@ table.card{border-collapse:collapse;font-size:14px;min-width:100%}
 .card td button{position:relative}
 .card td s{position:absolute;top:1px;right:3px;text-decoration:none;font-size:11px;line-height:1;color:var(--hero);letter-spacing:-1px}
 .gets{color:var(--hero);font-weight:600}
+.hx{margin-top:22px;display:grid;gap:8px}
+.hx h2,.hx p{margin:0}
+.hxr{display:grid;grid-template-columns:minmax(0,1fr) 84px 64px;gap:10px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:10px;padding:6px 6px 6px 12px}
+.hxr span:first-child{display:grid;min-width:0}
+.hxr b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hxr small{color:var(--mute);font-size:12px}
+.hxr input{height:44px;text-align:center;min-width:0}
+.hxr .n{color:var(--mute);font-size:13px;text-align:right;padding-right:6px}
+.linkish{all:unset;cursor:pointer;color:var(--hero);font-weight:600;text-decoration:underline}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
 .legend i{font-style:normal;display:inline-block;width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .send2{margin-top:18px}
@@ -117,7 +127,7 @@ table.card{border-collapse:collapse;font-size:14px;min-width:100%}
     </div>
     <section id="score">
       <div class="strip" id="strip" aria-label="Holes"></div>
-      <div class="hh"><button class="nav" id="prev" type="button" aria-label="Previous hole">‹</button><div><h2 id="holeN"></h2><div class="pp" id="holeP" role="group" aria-label="Par for this hole"></div></div><button class="nav" id="next" type="button" aria-label="Next hole">›</button></div>
+      <div class="hh"><button class="nav" id="prev" type="button" aria-label="Previous hole">‹</button><div><h2 id="holeN"></h2><div class="pp" id="holeP" role="group" aria-label="Par for this hole"></div><div class="hm" id="holeM"></div></div><button class="nav" id="next" type="button" aria-label="Next hole">›</button></div>
       <div class="rows" id="rows"></div>
       <button class="btn next" id="nextBtn" type="button" hidden></button>
     </section>
@@ -133,7 +143,7 @@ table.card{border-collapse:collapse;font-size:14px;min-width:100%}
 
 <script>
 {
-const {flag,esc,copyText,fmtDay,toPar,merge,totals,ranked,skins,strokesFor,holeRank}=window.G;
+const {flag,esc,copyText,fmtDay,toPar,merge,totals,ranked,skins,strokesFor,holeRank,byHole,teeOf}=window.G;
 const $=id=>document.getElementById(id);
 const slug=location.pathname.split("/").filter(Boolean).pop();
 const guestUrl=location.origin+"/golf/"+slug;
@@ -153,7 +163,7 @@ if(!/^[a-z0-9]{20,40}$/.test(myId))myId=Array.from(crypto.getRandomValues(new Ui
 try{localStorage.setItem("150ct-me",JSON.stringify({id:myId,name:myName}))}catch(e){}
 
 // sc: everyone's boxes merged. pend: this browser's taps not saved yet (null clears a box).
-let ev=null,basePar=[],docs={},sc={},pend={},isHost=false,tab="score",hole=0,mode="gross",saving=false,saveT=null,tapped=false;
+let ev=null,basePar=[],basePlayers=[],docs={},sc={},pend={},isHost=false,tab="score",hole=0,mode="gross",saving=false,saveT=null,tapped=false;
 const hdr=()=>hostKey?{"x-host-key":hostKey}:{};
 const status=t=>$("status").textContent=t;
 const holeKey="150ct-golf-hole-"+slug;
@@ -163,11 +173,14 @@ function recompute(){
   for(const [k,v] of Object.entries(pend)){if(v==null)delete sc[k];else sc[k]=v}
   // Par starts at the host's (4 by default) and anyone can change it on the hole.
   ev.par=basePar.map((p,i)=>sc["par:"+(i+1)]??p);
+  // Anyone can add or fix a player's handicap index on the link; the newest one wins over the host's.
+  ev.players=basePlayers.map(p=>({...p,hcp:sc["hcp:"+p.id]??p.hcp}));
 }
 const hasHcp=()=>ev.players.some(p=>p.hcp!=null);
 // Net skins only when strokes land on holes (hole handicaps set) and the leaderboard is on Net.
-const netSkins=()=>mode==="net"&&!!holeRank(ev);
+const netSkins=()=>mode==="net"&&byHole(ev);
 const dots=n=>n>0?"•".repeat(n):n<0?"+":"";
+const roundYards=()=>{const t=Array.isArray(ev.tees)&&ev.tees.find(x=>x.name===ev.tee);return t&&Array.isArray(t.yards)&&t.yards.length===ev.holes?t.yards:null};
 const parTot=()=>ev.par.reduce((a,b)=>a+b,0);
 const NAMES={"-3":"Albatross","-2":"Eagle","-1":"Birdie","0":"Par","1":"Bogey","2":"Double","3":"Triple"};
 const word=(v,par)=>v===1?"Ace":NAMES[v-par]||(v-par>0?"+"+(v-par):"");
@@ -206,7 +219,8 @@ function renderScore(){
   if(cur){const s=$("strip");s.scrollLeft=cur.offsetLeft-s.clientWidth/2+cur.clientWidth/2}
   const par=ev.par[hole-1];
   $("holeN").textContent="Hole "+hole;
-  $("holeP").innerHTML="Par"+[3,4,5].map(n=>`<button type="button" data-par="${n}" aria-pressed="${n===par}" aria-label="Par ${n}">${n}</button>`).join("")+(holeRank(ev)?`<span style="margin-left:4px;white-space:nowrap">Hcp ${ev.si[hole-1]}</span>`:"");
+  $("holeP").innerHTML="Par"+[3,4,5].map(n=>`<button type="button" data-par="${n}" aria-pressed="${n===par}" aria-label="Par ${n}">${n}</button>`).join("");
+  $("holeM").textContent=[holeRank(ev)?"Hcp "+ev.si[hole-1]:"",roundYards()?roundYards()[hole-1]+" yds":""].filter(Boolean).join(" · ");
   $("prev").disabled=hole<=1;$("next").disabled=hole>=ev.holes;
   $("rows").innerHTML=ev.players.map(p=>{
     const v=val(p,hole),t=tot[p.id];
@@ -217,7 +231,8 @@ function renderScore(){
       <button class="pm" type="button" data-pm="-1" data-p="${p.id}" aria-label="${esc(p.name)} one less">−</button>
       <button class="val${v==null?" empty":v<par?" u":""}" type="button" data-set="${p.id}" aria-label="${esc(p.name)}: ${v==null?"no score, tap for par":v}"><b>${v??par}</b><small>${v==null?"tap":esc(word(v,par))}</small></button>
       <button class="pm" type="button" data-pm="1" data-p="${p.id}" aria-label="${esc(p.name)} one more">+</button></div></div>`;
-  }).join("");
+  }).join("")+(ev.hc&&ev.players.some(p=>p.hcp==null)
+    ?`<p class="hint" style="margin:2px 0 0">No handicap yet for ${esc(ev.players.filter(p=>p.hcp==null).map(p=>p.name).join(", "))}. <button class="linkish" type="button" data-tab="board">Add it on Leaders</button></p>`:"");
   const done=holeDone(hole);
   $("nextBtn").hidden=!done;
   $("nextBtn").textContent=hole<ev.holes?"Next hole":"See the leaders";
@@ -237,6 +252,11 @@ function renderBoard(){
       ?`<ul>${won.map(p=>`<li><b>${esc(p.name)}</b><span>${s.won[p.id]} skin${s.won[p.id]>1?"s":""}</span></li>`).join("")}</ul>`
         +`<p class="hint" style="margin-top:8px">${s.holes.map(x=>x.p?`${x.h}: ${esc(x.p.name)}${x.n>1?" ("+x.n+")":""}`:`${x.h}: tie`).join(" · ")}${s.carry?` · ${s.carry} carrying over`:""}</p>`
       :`<p class="hint">No hole finished yet.</p>`)+`</div>`;
+  }
+  if(ev.hc||hc){
+    const t=Object.fromEntries(totals(ev,sc).map(x=>[x.p.id,x]));
+    html+=`<div class="hx"><h2 style="font-size:22px">Handicaps</h2><p class="hint">Anyone can add or fix a player's handicap index.</p>`
+      +ev.players.map(p=>`<label class="hxr"><span><b>${esc(p.name)}</b>${p.t||ev.tee?`<small>${esc(p.t||ev.tee)} tees</small>`:""}</span><input data-hcp="${p.id}" type="number" inputmode="decimal" step="0.1" min="-10" max="54" placeholder="Index" value="${p.hcp??""}" aria-label="${esc(p.name)} handicap index"><span class="n">${t[p.id].ch!=null?"plays "+t[p.id].ch:""}</span></label>`).join("")+`</div>`;
   }
   html+=`<p class="mk">150ct.com</p><button class="btn ghost send2" id="sendRes" type="button">Send the results</button>`;
   $("board").innerHTML=html;
@@ -278,7 +298,7 @@ async function load(){
     const j=await r.json();
     if(!r.ok){$("title").textContent="Not found";$("missingText").textContent=j.error||"This scorecard doesn't exist.";$("missing").hidden=false;return}
     const first=!ev;
-    ev=j.link.data;basePar=[...ev.par];docs=j.responses||{};recompute();
+    ev=j.link.data;basePar=[...ev.par];basePlayers=ev.players.map(p=>({...p}));docs=j.responses||{};recompute();
     if(first){
       isHost=j.isHost;
       if(!isHost&&hostKey){hostKey="";try{localStorage.removeItem("150ct-host-"+slug)}catch(e){}}
@@ -288,7 +308,8 @@ async function load(){
     }
     renderEvent();
     // Don't redraw under a finger mid-tap; the save will bring fresh data.
-    if(first||!Object.keys(pend).length)render();
+    const typing=document.activeElement&&document.activeElement.matches&&document.activeElement.matches("[data-hcp]");
+    if(first||(!Object.keys(pend).length&&!typing))render();
   }catch(e){if(!ev)$("title").textContent="Couldn't load this"}
 }
 
@@ -310,6 +331,15 @@ async function save(){
 }
 const queue=()=>{clearTimeout(saveT);saveT=setTimeout(save,700)};
 function setScore(pid,v){pend[pid+":"+hole]=v;tapped=true;render();queue()}
+// A handicap index typed on the link. Saved for everyone, and remembered on this phone for next time.
+function setHcp(pid,raw){
+  const s=String(raw).trim(),n=s===""?null:Math.round(Number(s)*10)/10;
+  if(n!=null&&!(n>=-10&&n<=54)){status("Handicap index goes from +10 to 54.");return}
+  pend["hcp:"+pid]=n;
+  const p=ev.players.find(x=>x.id===pid);
+  if(p&&n!=null)try{const g=JSON.parse(localStorage.getItem("150ct-golfers")||"{}");g[p.name.toLowerCase()]={name:p.name,hcp:n,at:Date.now()};localStorage.setItem("150ct-golfers",JSON.stringify(g))}catch(e){}
+  render();queue();
+}
 function setPar(n){if(ev.par[hole-1]===n)return;pend["par:"+hole]=n;render();queue()}
 
 const go=h=>{hole=Math.max(1,Math.min(ev.holes,h));try{localStorage.setItem(holeKey,String(hole))}catch(e){}render()};
@@ -348,6 +378,7 @@ const hostClick=async e=>{
   }
 };
 $("admin").addEventListener("click",hostClick);
+$("main").addEventListener("change",e=>{const i=e.target.closest("[data-hcp]");if(i&&ev)setHcp(i.dataset.hcp,i.value)});
 
 load();
 setInterval(()=>{if(!document.hidden&&ev&&!saving&&!Object.keys(pend).length)load()},5000);

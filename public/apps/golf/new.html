@@ -38,6 +38,12 @@
 .pl{display:grid;gap:8px}
 .pr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
 .pr.hc{grid-template-columns:minmax(0,1fr) 84px auto}
+.pr.hc.tp{grid-template-columns:minmax(0,1fr) 66px 84px 36px}
+.pr.tp .hcp{padding:0 4px;font-size:15px;height:48px}
+.pr.tp .x{width:36px}
+.pr .tsel{min-width:0;height:48px;padding:0 6px}
+.lastg{justify-self:start;text-align:left;min-height:44px;padding:8px 12px;border:2px solid var(--line);background:var(--panel);color:var(--ink);border-radius:10px;font:500 14px "Work Sans",sans-serif}
+.lastg[hidden]{display:none}
 .tees{display:grid;gap:8px;margin-top:4px}
 .tees[hidden]{display:none}
 .tees .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -80,7 +86,7 @@
 <script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <link rel="canonical" href="https://150ct.com/golf">
-<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Golf scorecard by 150ct", "url": "https://150ct.com/golf", "description": "Free shared golf scorecard for a group. The host adds the course and players, sends one link, and anyone in the group taps in scores hole by hole. Totals, to par, a live leaderboard, optional handicaps and skins update for everyone. No accounts.", "applicationCategory": "SportsApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["One shared scorecard from one link", "Anyone in the group can enter scores hole by hole", "Live leaderboard to par with thru", "Front 9, back 9 and total", "Optional handicaps: index, course rating, slope and hole handicaps for net scores and net skins", "Optional skins with carryovers", "9 or 18 holes, set par as you play", "No emails, no accounts, no app"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/", "description": "Free, no sign-up web tools for getting together: potluck sign-ups, finding a day that works, picking where to eat, gift exchange name draws, gift registries, football squares and a shared golf scorecard.", "publisher": {"@id": "https://150ct.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the shared golf scorecard work?", "acceptedAnswer": {"@type": "Answer", "text": "The host adds the course and the players, then sends one link to the group. Anyone with the link can tap in scores hole by hole, and the card and leaderboard update on everyone's phone."}}, {"@type": "Question", "name": "Does everyone need an account or an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. Nobody signs up, not the host and not the players. Open the link in any phone browser."}}, {"@type": "Question", "name": "Can more than one person keep score?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Anyone with the link can enter scores for anyone, so each group in a bigger outing can keep its own card and everyone sees one leaderboard. If two people change the same box, the newest tap wins."}}, {"@type": "Question", "name": "Does it do handicaps and net scores?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you want. Type each player's handicap index and pick your tees. For most courses the rating, slope, par and hole handicaps fill in from the course; otherwise type them off the scorecard. It works out each player's course handicap, puts the strokes on the right holes, and shows net to par and net skins. Nobody needs a handicap account."}}, {"@type": "Question", "name": "Can it keep track of skins?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Turn on skins and the lowest score on a hole wins it. If players tie, the skin carries over to the next hole. 150ct only counts skins and never handles money."}}, {"@type": "Question", "name": "Can I use it for 9 holes?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick 9 or 18 holes. Set each hole's par up front if you know it, or leave it at 4 and switch a hole to 3 or 5 on the scorecard as you play."}}, {"@type": "Question", "name": "How long does the link last?", "acceptedAnswer": {"@type": "Answer", "text": "It deletes itself 30 days after the round. The host can delete it sooner."}}]}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "Golf scorecard by 150ct", "url": "https://150ct.com/golf", "description": "Free shared golf scorecard for a group. The host adds the course and players, sends one link, and anyone in the group taps in scores hole by hole. Totals, to par, a live leaderboard, optional handicaps and skins update for everyone. No accounts.", "applicationCategory": "SportsApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "featureList": ["One shared scorecard from one link", "Anyone in the group can enter scores hole by hole", "Live leaderboard to par with thru", "Front 9, back 9 and total", "Optional handicaps: index, course rating, slope and hole handicaps for net scores and net skins", "Optional skins with carryovers", "9 or 18 holes, set par as you play", "No emails, no accounts, no app"], "publisher": {"@id": "https://150ct.com/#org"}, "isPartOf": {"@id": "https://150ct.com/#site"}}, {"@type": "Organization", "@id": "https://150ct.com/#org", "name": "150ct", "url": "https://150ct.com/", "logo": "https://150ct.com/shared/icon-512.png", "email": "150countapp@gmail.com", "sameAs": ["https://ko-fi.com/150ct"]}, {"@type": "WebSite", "@id": "https://150ct.com/#site", "name": "150ct", "url": "https://150ct.com/", "description": "Free, no sign-up web tools for getting together: potluck sign-ups, finding a day that works, picking where to eat, gift exchange name draws, gift registries, football squares and a shared golf scorecard.", "publisher": {"@id": "https://150ct.com/#org"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How does the shared golf scorecard work?", "acceptedAnswer": {"@type": "Answer", "text": "The host adds the course and the players, then sends one link to the group. Anyone with the link can tap in scores hole by hole, and the card and leaderboard update on everyone's phone."}}, {"@type": "Question", "name": "Does everyone need an account or an app?", "acceptedAnswer": {"@type": "Answer", "text": "No. It's a web page. Nobody signs up, not the host and not the players. Open the link in any phone browser."}}, {"@type": "Question", "name": "Can more than one person keep score?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Anyone with the link can enter scores for anyone, so each group in a bigger outing can keep its own card and everyone sees one leaderboard. If two people change the same box, the newest tap wins."}}, {"@type": "Question", "name": "Does it do handicaps and net scores?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if you want. Type each player's handicap index and pick your tees. For most courses the rating, slope, par and hole handicaps fill in from the course; otherwise type them off the scorecard. It works out each player's course handicap, puts the strokes on the right holes, and shows net to par and net skins. Each player can pick their own tees, and anyone can add a player's index on the link, so the host doesn't need everyone's number. Your phone remembers indexes for next time. Nobody needs a handicap account."}}, {"@type": "Question", "name": "Can it keep track of skins?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Turn on skins and the lowest score on a hole wins it. If players tie, the skin carries over to the next hole. 150ct only counts skins and never handles money."}}, {"@type": "Question", "name": "Can I use it for 9 holes?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Pick 9 or 18 holes. Set each hole's par up front if you know it, or leave it at 4 and switch a hole to 3 or 5 on the scorecard as you play."}}, {"@type": "Question", "name": "How long does the link last?", "acceptedAnswer": {"@type": "Answer", "text": "It deletes itself 30 days after the round. The host can delete it sooner."}}]}]}</script>
 <style>
 .qs{padding-top:0}
 .qs details{max-width:640px}
@@ -115,7 +121,8 @@
       </div>
       <div class="f">
         <label for="p0">Players</label>
-        <div class="pl" id="players"></div>
+        <button class="lastg" id="lastGroup" type="button" hidden></button>
+        <div class="pl" id="players"></div><datalist id="golfers"></datalist>
         <button class="add" id="addP" type="button" style="justify-self:start">Add a player</button>
       </div>
       <details class="parset" id="parset"><summary><span>Pars <span class="hint" id="parTot" style="font-weight:400"></span></span></summary>
@@ -136,7 +143,7 @@
     </form>
   </div>
 </main>
-<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How does the shared golf scorecard work?</h3><p>The host adds the course and the players, then sends one link to the group. Anyone with the link can tap in scores hole by hole, and the card and leaderboard update on everyone&#x27;s phone.</p><h3>Does everyone need an account or an app?</h3><p>No. It&#x27;s a web page. Nobody signs up, not the host and not the players. Open the link in any phone browser.</p><h3>Can more than one person keep score?</h3><p>Yes. Anyone with the link can enter scores for anyone, so each group in a bigger outing can keep its own card and everyone sees one leaderboard. If two people change the same box, the newest tap wins.</p><h3>Does it do handicaps and net scores?</h3><p>Yes, if you want. Type each player&#x27;s handicap index and pick your tees. For most courses the rating, slope, par and hole handicaps fill in from the course; otherwise type them off the scorecard. It works out each player&#x27;s course handicap, puts the strokes on the right holes, and shows net to par and net skins. Nobody needs a handicap account.</p><h3>Can it keep track of skins?</h3><p>Yes. Turn on skins and the lowest score on a hole wins it. If players tie, the skin carries over to the next hole. 150ct only counts skins and never handles money.</p><h3>Can I use it for 9 holes?</h3><p>Yes. Pick 9 or 18 holes. Set each hole's par up front if you know it, or leave it at 4 and switch a hole to 3 or 5 on the scorecard as you play.</p><h3>How long does the link last?</h3><p>It deletes itself 30 days after the round. The host can delete it sooner.</p></details></div></section>
+<section class="band qs"><div class="wrap"><details><summary>Questions</summary><h3>How does the shared golf scorecard work?</h3><p>The host adds the course and the players, then sends one link to the group. Anyone with the link can tap in scores hole by hole, and the card and leaderboard update on everyone&#x27;s phone.</p><h3>Does everyone need an account or an app?</h3><p>No. It&#x27;s a web page. Nobody signs up, not the host and not the players. Open the link in any phone browser.</p><h3>Can more than one person keep score?</h3><p>Yes. Anyone with the link can enter scores for anyone, so each group in a bigger outing can keep its own card and everyone sees one leaderboard. If two people change the same box, the newest tap wins.</p><h3>Does it do handicaps and net scores?</h3><p>Yes, if you want. Type each player&#x27;s handicap index and pick your tees. For most courses the rating, slope, par and hole handicaps fill in from the course; otherwise type them off the scorecard. It works out each player&#x27;s course handicap, puts the strokes on the right holes, and shows net to par and net skins. Each player can pick their own tees, and anyone can add a player's index on the link, so the host doesn't need everyone's number. Your phone remembers indexes for next time. Nobody needs a handicap account.</p><h3>Can it keep track of skins?</h3><p>Yes. Turn on skins and the lowest score on a hole wins it. If players tie, the skin carries over to the next hole. 150ct only counts skins and never handles money.</p><h3>Can I use it for 9 holes?</h3><p>Yes. Pick 9 or 18 holes. Set each hole's par up front if you know it, or leave it at 4 and switch a hole to 3 or 5 on the scorecard as you play.</p><h3>How long does the link last?</h3><p>It deletes itself 30 days after the round. The host can delete it sooner.</p></details></div></section>
 <footer class="band foot"><div class="wrap"><a class="pack" href="/"><span>150</span><span>ct</span></a><span>Free, no accounts, deletes itself 30 days after the round.</span><span class="legal">© 2026 150ct · <a href="/terms">Terms</a> · <a href="/privacy">Privacy</a></span></div></footer>
 
 <script>
@@ -197,19 +204,47 @@ function applyTee(){
 $("tees").addEventListener("click",e=>{
   const c=e.target.closest("[data-cid]");if(c){course=null;tee=null;openCourse(c.dataset.cid);drawTees();return}
   const t=e.target.closest("[data-tee]");if(!t||!course)return;
-  tee=course.tees[Number(t.dataset.tee)];applyTee();drawTees();
+  readPlayers();tee=course.tees[Number(t.dataset.tee)];applyTee();drawTees();drawPlayers();
 });
 const d=new Date();$("date").value=new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10);
 
 let holes=18,par=Array(18).fill(4),si=Array(18).fill(""),players=[{},{},{},{}],tee=null;
 
 function readPlayers(){
-  players=[...$("players").querySelectorAll(".pr")].map((r,i)=>({...players[i],name:r.querySelector(".nm").value,hcp:r.querySelector(".hcp").value}));
+  players=[...$("players").querySelectorAll(".pr")].map((r,i)=>({...players[i],name:r.querySelector(".nm").value,hcp:r.querySelector(".hcp").value,t:r.querySelector(".tsel")?r.querySelector(".tsel").value:players[i]?.t||""}));
 }
+// Tees players can choose from: the looked-up course's, or the ones saved on the card when editing.
+let keptTees=[];
+const teeList=()=>course&&tee?course.tees:keptTees;
+const roundTeeName=()=>tee?tee.name:keptTee;
 function drawPlayers(focus){
-  const hc=$("useHcp").checked;
-  $("players").innerHTML=players.map((p,i)=>`<div class="pr${hc?" hc":""}"><input class="nm" id="p${i}" maxlength="24" placeholder="Player ${i+1}" value="${esc(p.name||"")}" aria-label="Player ${i+1}"><input class="hcp" type="number" inputmode="decimal" min="-10" max="54" placeholder="Index" step="0.1" value="${p.hcp??""}" aria-label="Player ${i+1} handicap index"><button class="x" type="button" data-rm="${i}" aria-label="Remove player ${i+1}">×</button></div>`).join("");
+  const hc=$("useHcp").checked,tl=teeList(),pick=hc&&tl.length>1;
+  $("players").innerHTML=players.map((p,i)=>`<div class="pr${hc?" hc":""}${pick?" tp":""}"><input class="nm" id="p${i}" maxlength="24" placeholder="Player ${i+1}" value="${esc(p.name||"")}" aria-label="Player ${i+1}" list="golfers"><input class="hcp" type="number" inputmode="decimal" min="-10" max="54" placeholder="Index" step="0.1" value="${p.hcp??""}" aria-label="Player ${i+1} handicap index">${pick?`<select class="tsel" aria-label="Player ${i+1} tees"><option value="">${esc(roundTeeName()||"Tees")}</option>${tl.filter(t=>t.name!==roundTeeName()).map(t=>`<option${p.t===t.name?" selected":""}>${esc(t.name)}</option>`).join("")}</select>`:""}<button class="x" type="button" data-rm="${i}" aria-label="Remove player ${i+1}">×</button></div>`).join("");
   if(focus!=null)$("p"+focus).focus();
+}
+// Golfers remembered on this phone (name -> last index), from rounds made or handicaps typed here.
+const known=()=>{try{return JSON.parse(localStorage.getItem("150ct-golfers")||"{}")}catch(e){return {}}};
+function drawKnown(){$("golfers").innerHTML=Object.values(known()).sort((a,b)=>b.at-a.at).slice(0,40).map(g=>`<option value="${esc(g.name)}">`).join("")}
+$("players").addEventListener("change",e=>{
+  const nm=e.target.closest(".nm");if(!nm)return;
+  const g=known()[nm.value.trim().toLowerCase()],row=nm.closest(".pr"),h=row.querySelector(".hcp");
+  if(g&&g.hcp!=null&&h.value===""){readPlayers();const i=[...$("players").children].indexOf(row);players[i].hcp=g.hcp;if(!$("useHcp").checked){$("useHcp").checked=true;showHcp()}drawPlayers()}
+});
+function remember(list){
+  try{
+    const g=known(),now=Date.now();
+    list.forEach((p,i)=>{const k=p.name.toLowerCase();g[k]={name:p.name,hcp:p.hcp??g[k]?.hcp??null,at:now-i}});
+    const keep=Object.entries(g).sort((a,b)=>b[1].at-a[1].at).slice(0,60);
+    localStorage.setItem("150ct-golfers",JSON.stringify(Object.fromEntries(keep)));
+    localStorage.setItem("150ct-golf-last",JSON.stringify(list.map(p=>({name:p.name,hcp:p.hcp}))));
+  }catch(e){}
+}
+// Same group as last time: one tap brings back the players and their indexes.
+function offerLast(){
+  let last=null;try{last=JSON.parse(localStorage.getItem("150ct-golf-last")||"null")}catch(e){}
+  if(!Array.isArray(last)||!last.length)return;
+  const b=$("lastGroup");b.hidden=false;b.textContent="Same group as last time: "+last.map(p=>p.name).join(", ");
+  b.onclick=()=>{players=last.map(p=>({name:p.name,hcp:p.hcp??""}));if(last.some(p=>p.hcp!=null)){$("useHcp").checked=true;showHcp()}drawPlayers();b.hidden=true};
 }
 const NEXT={4:5,5:3,3:4,6:4};
 function drawPars(){
@@ -246,24 +281,39 @@ $("form").addEventListener("submit",async e=>{
   const st=t=>$("status").textContent=t;
   readPlayers();
   const hc=$("useHcp").checked;
-  const list=players.filter(p=>(p.name||"").trim()).map(p=>({id:p.id,name:p.name.trim(),hcp:hc&&p.hcp!==""?Number(p.hcp):null}));
+  const list=players.filter(p=>(p.name||"").trim()).map(p=>({id:p.id,name:p.name.trim(),hcp:hc&&p.hcp!==""&&p.hcp!=null?Number(p.hcp):null,t:hc&&p.t?p.t:""}));
   if(!list.length){st("Add at least one player.");$("p0").focus();return}
   readSi();
   const payload={course:$("course").value,date:$("date").value,holes,par:par.slice(0,holes),players:list,skins:$("skins").checked,
-    tee:tee?tee.name:keptTee,...(hc?{rating:$("rating").value,slope:$("slope").value,si:si.slice(0,holes)}:{})};
+    tee:roundTeeName(),tees:teeList().map(teeForRound),hc,...(hc?{rating:$("rating").value,slope:$("slope").value,si:si.slice(0,holes)}:{})};
   $("submit").disabled=true;st("Saving…");
   try{
     const r=await fetch("/api/links"+(editSlug?"?slug="+encodeURIComponent(editSlug):""),{method:editSlug?"PUT":"POST",headers:{"content-type":"application/json",...(hostKey?{"x-host-key":hostKey}:{})},body:JSON.stringify(editSlug?{data:payload}:{type:"golf",data:payload})});
     const j=await r.json();
     if(!r.ok)throw new Error(j.error||"Couldn't save.");
-    if(editSlug){location.href="/golf/"+editSlug;return}
+    remember(list);
+    if(editSlug){
+      // Handicaps typed on the link win over the card's, so save the host's edits there too.
+      const s={};list.forEach(p=>{if(p.id)s["hcp:"+p.id]=p.hcp});
+      try{await fetch("/api/responses?slug="+encodeURIComponent(editSlug),{method:"POST",headers:{"content-type":"application/json","x-host-key":hostKey},body:JSON.stringify({id:hostId(),s})})}catch(err){}
+      location.href="/golf/"+editSlug;return;
+    }
     try{localStorage.setItem("150ct-host-"+j.slug,j.hostKey)}catch(err){}
     location.href="/golf/"+j.slug+"#host="+j.hostKey;
   }catch(err){st(err.message||"Couldn't save. Try again.");$("submit").disabled=false}
 });
 
+// The tees as this round plays them: 9 holes use the front nine and its ratings.
+function teeForRound(t){
+  if(!t.par)return t;
+  const nine=holes===9&&(t.holes||t.par.length)===18;
+  return {name:t.name,rating:nine&&t.fr?t.fr:t.rating,slope:nine&&t.fs?t.fs:t.slope,par:t.par.slice(0,holes),si:t.si?t.si.slice(0,holes):null,yards:t.yd?t.yd.slice(0,holes):t.yards||null};
+}
+function hostId(){try{const s=JSON.parse(localStorage.getItem("150ct-me")||"null");if(s&&/^[a-z0-9]{20,40}$/.test(s.id))return s.id}catch(e){}return "h".repeat(24)}
 async function init(){
+  drawKnown();
   if(!editSlug){
+    offerLast();
     // Prefill link: /golf?course=…&players=Steven:12,Dan&skins=1. The host still taps Make the scorecard.
     const pre=window.Prefill.read("golf",location.search);
     if(!pre)return;
@@ -290,8 +340,11 @@ async function init(){
     const ev=j.link.data;
     $("course").value=ev.course||"";$("date").value=ev.date||"";
     holes=ev.holes;par=[...ev.par,...Array(18).fill(4)].slice(0,18);
-    players=ev.players.map(p=>({id:p.id,name:p.name,hcp:p.hcp??""}));
-    $("useHcp").checked=ev.players.some(p=>p.hcp!=null)||!!ev.slope||!!ev.si;$("skins").checked=!!ev.skins;
+    // Show handicaps as the group last set them on the link.
+    const typed={};for(const r of Object.values(j.responses||{}))for(const [k,[v,at]] of Object.entries(r.s||{}))if(k.startsWith("hcp:")&&(!typed[k]||at>=typed[k][1]))typed[k]=[v,at];
+    players=ev.players.map(p=>({id:p.id,name:p.name,hcp:(typed["hcp:"+p.id]?.[0]??p.hcp)??"",t:p.t||""}));
+    keptTees=Array.isArray(ev.tees)?ev.tees:[];
+    $("useHcp").checked=!!ev.hc||ev.players.some(p=>p.hcp!=null)||!!ev.slope||!!ev.si;$("skins").checked=!!ev.skins;
     keptTee=ev.tee||"";$("rating").value=ev.rating??"";$("slope").value=ev.slope??"";
     si=[...(ev.si||[]),...Array(18).fill("")].slice(0,18);
     drawPlayers();drawHoles();showHcp();

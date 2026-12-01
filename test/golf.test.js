@@ -117,3 +117,38 @@ test("course handicap and strokes by hole (page math)", async () => {
   const plain = { holes: 18, par: Array(18).fill(4), players: [{ id: "a", hcp: 18 }] };
   assert.equal(G.totals(plain, { "a:1": 5, "a:2": 5 })[0].net, 0);
 });
+
+test("course tees kept per round, players keep their own tees, anyone sets a player's index on the link", async () => {
+  const blue = { name: "Blue", rating: 71.2, slope: 128, par: Array(18).fill(4), si: [7, 1, 15, 11, 3, 17, 9, 13, 5, 8, 2, 16, 12, 4, 18, 10, 14, 6], yards: Array(18).fill(400) };
+  const red = { ...blue, name: "Red", rating: 69.1, slope: 118, si: [1, 1], yards: [1] };
+  const { j } = await call("POST", "/api/links", { type: "golf", data: {
+    tee: "Blue", tees: [blue, red, { name: "" }], hc: true,
+    players: [{ name: "Ana", hcp: 12.4 }, { name: "Bo", t: "Red" }, { name: "Cy", t: "Gold" }],
+  } });
+  const q = "?slug=" + j.slug;
+  let { ev, sc } = await card(q);
+  assert.deepEqual(ev.tees.map((t) => t.name), ["Blue", "Red"]);
+  assert.deepEqual([ev.tees[1].si, ev.tees[1].yards], [null, null], "bad hole data dropped");
+  assert.deepEqual(ev.players.map((p) => p.t ?? ""), ["", "Red", ""], "unknown tee dropped");
+  assert.equal(ev.hc, true);
+  assert.equal((await call("POST", "/api/responses" + q, { id: B, s: { "hcp:p2": "8.26", "hcp:p9": 3 } })).status, 200);
+  assert.equal((await call("POST", "/api/responses" + q, { id: B, s: { "hcp:p2": 80 } })).status, 400);
+  ({ sc } = await card(q));
+  assert.deepEqual(sc, { "hcp:p2": 8.3 });
+});
+
+test("per-player tees: own rating, slope, par and stroke holes", async () => {
+  globalThis.window = globalThis.window || {};
+  await import("../public/apps/golf/lib.js");
+  const G = globalThis.window.G;
+  const si = [7, 1, 15, 11, 3, 17, 9, 13, 5, 8, 2, 16, 12, 4, 18, 10, 14, 6];
+  const ev = { holes: 18, par: Array(18).fill(4), tee: "Blue", rating: 71.2, slope: 130, si,
+    tees: [{ name: "Blue", rating: 71.2, slope: 130, par: Array(18).fill(4), si }, { name: "Red", rating: 70.0, slope: 113, par: [5, ...Array(17).fill(4)], si: [...si].reverse() }],
+    players: [{ id: "a", hcp: 10 }, { id: "b", hcp: 10, t: "Red" }] };
+  assert.equal(G.courseHcp(ev, ev.players[0]), 11, "10 x 130/113 - 0.8");
+  assert.equal(G.courseHcp(ev, ev.players[1]), 7, "10 x 113/113 + (70 - 73)");
+  assert.equal(G.strokesFor(ev, ev.players[1], 17), 1, "Red's hardest hole is 17");
+  assert.equal(G.strokesFor(ev, ev.players[0], 17), 0, "Blue's 17 is hcp 14, no stroke at 11");
+  const t = G.totals(ev, { "b:1": 5 });
+  assert.equal(t[1].toPar, 0, "par 5 on Red's card");
+});

@@ -138,7 +138,7 @@ function samplePlaces(x){
 // No GolfCourseAPI key in the preview: one sample course with made-up tees so the tee picker can be tried.
 function sampleGolf(x){
   var SI=[7,1,15,11,3,17,9,13,5,8,2,16,12,4,18,10,14,6],PAR=[4,5,4,3,4,4,3,4,5,4,4,3,5,4,4,3,4,4];
-  var tee=function(n,g,r,sl,y,fr,fs){return {name:n,g:g,rating:r,slope:sl,yards:y,holes:18,par:PAR,si:SI,fr:fr,fs:fs}};
+  var tee=function(n,g,r,sl,y,fr,fs){return {name:n,g:g,rating:r,slope:sl,yards:y,holes:18,par:PAR,si:SI,fr:fr,fs:fs,yd:PAR.map(function(p,i){return Math.round((p===3?160:p===5?520:390)*y/6585+(i%3)*7)})}};
   var body=x.searchParams.get("id")
     ?{course:{id:"sample01",name:"Sample Golf Course (preview data)",area:"Los Angeles, CA",tees:[tee("Blue","m",71.2,128,6585,35.6,127),tee("White","m",69.8,124,6210,34.9,122),tee("Red","f",72.4,126,5640,36.1,124)]}}
     :{courses:[{id:"sample01",name:"Sample Golf Course (preview data)",area:"Los Angeles, CA"}]};

@@ -3,7 +3,7 @@
 //
 // GET /api/golf?q=<course name>&area=<city, state>  -> { courses: [{ id, name, area }] }   best match first
 // GET /api/golf?id=<course id>                      -> { course: { id, name, tees: [Tee] } }
-//   Tee { name, g: "m" | "f", rating, slope, yards, holes, par: [], si: [], fr, fs }  fr/fs: front nine rating/slope
+//   Tee { name, g: "m" | "f", rating, slope, yards, holes, par: [], si: [], yd: [], fr, fs }  yd: yards per hole, fr/fs: front nine rating/slope
 //
 // Answers are kept in Redis for 30 days, so a course costs one lookup however many rounds are played on it.
 // The free plan allows 35 lookups a day; if it runs out the page just keeps the typed setup.
@@ -76,11 +76,12 @@ function cleanTee(t, g) {
   if (!n) return null;
   const par = holes.slice(0, n).map((h) => num(h.par, 3, 6) ?? 4);
   const si = holes.slice(0, n).map((h) => num(h.handicap, 1, 18));
+  const yd = holes.slice(0, n).map((h) => num(h.yardage, 40, 800));
   const good = si.every((x) => x != null) && new Set(si).size === n;
   return {
     name: String(t.tee_name || (g === "f" ? "Forward" : "Tees")).slice(0, 30), g,
     rating: num(t.course_rating, 20, 90), slope: num(t.slope_rating, 55, 155),
-    yards: num(t.total_yards, 500, 9000), holes: n, par, si: good ? si : null,
+    yards: num(t.total_yards, 500, 9000), holes: n, par, si: good ? si : null, yd: yd.every((x) => x != null) ? yd : null,
     fr: num(t.front_course_rating, 20, 50), fs: num(t.front_slope_rating, 55, 155),
   };
 }
