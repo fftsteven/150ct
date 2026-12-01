@@ -1,0 +1,4 @@
+interface:
+  display_name: "Group planner"
+  short_description: "Plan get-togethers with 150ct links"
+  default_prompt: "Use $group-planner to plan Friendsgiving for 10 with a date poll and a potluck."

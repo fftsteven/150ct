@@ -93,12 +93,18 @@ export const toolUi = (name) => VIEWS[name] && { ui: { resourceUri: VIEWS[name].
 
 export const uiResources = () => Object.values(VIEWS).map(({ uri, name, description }) => ({ uri, name, description, mimeType: UI_MIME }));
 
+// The cards fetch nothing at runtime except Google Fonts, so the CSP lists only those two hosts.
+// ChatGPT also reads its older openai/* keys; they mirror the ui block and other hosts ignore them.
+const FONT_DOMAINS = ["https://fonts.googleapis.com", "https://fonts.gstatic.com"];
 const RESOURCE_META = {
   ui: {
-    csp: { connectDomains: [], resourceDomains: ["https://fonts.googleapis.com", "https://fonts.gstatic.com"] },
+    csp: { connectDomains: [], resourceDomains: FONT_DOMAINS },
     permissions: { clipboardWrite: {} },
     prefersBorder: false,
   },
+  "openai/widgetCSP": { connect_domains: [], resource_domains: FONT_DOMAINS },
+  "openai/widgetDomain": "https://150ct.com",
+  "openai/widgetPrefersBorder": false,
 };
 
 export function readUi(uri) {

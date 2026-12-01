@@ -124,6 +124,9 @@ test("MCP Apps cards for every tool", async () => {
     assert.match(c.text, /Send to the group/);
     assert.match(c.text, /ui\/initialize/);
     assert.deepEqual(c._meta.ui.csp.connectDomains, []);
+    assert.deepEqual(c._meta["openai/widgetCSP"].connect_domains, []);
+    assert.deepEqual(c._meta["openai/widgetCSP"].resource_domains, c._meta.ui.csp.resourceDomains);
+    assert.equal(c._meta["openai/widgetDomain"], "https://150ct.com");
   }
   assert.equal((await rpc("resources/read", { uri: "ui://nope" })).j.error.code, -32002);
   // Text fallback stays the same for clients without UI.
