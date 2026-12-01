@@ -1,5 +1,6 @@
 /* Google place and address search for any "where" field. The key stays on the server (/api/places).
    placeSearch(input, { addr: true })  addr: street addresses only (shipping). Otherwise any place or address.
+   placeSearch(input, { golf: true })  golf courses only.
    placeSearch(input, { city: true, onPick(text, place) })  cities only; place.zone is the city's time zone.
    extra(q) -> [{ name, area, ...}]  local suggestions shown above Google's (picked as-is, no lookup).
    Picking a suggestion fills the input with the full address. Typing by hand still works, and if the
@@ -24,7 +25,7 @@ window.placeSearch=function(input,o={}){
   async function search(q){
     const my=++seq;
     try{
-      const r=await fetch(`/api/places?${o.addr?"t=addr&":o.city?"t=city&":""}q=${encodeURIComponent(q)}&s=${session}`);
+      const r=await fetch(`/api/places?${o.addr?"t=addr&":o.city?"t=city&":o.golf?"t=golf&":""}q=${encodeURIComponent(q)}&s=${session}`);
       if(r.status===501){on=false;return}
       const j=await r.json();
       if(my!==seq||input.value.trim()!==q)return;

@@ -3,6 +3,7 @@
 // GET /api/places?q=<text>&s=<session>        -> { results: [{ id, name, area }] }   Autocomplete
 // GET /api/places?q=<text>&s=<session>&t=addr  -> street addresses only, name is the full address (Registry)
 // GET /api/places?id=<placeId>&s=<session>    -> { place: { id, name, area, url } }  Details, ends the session
+// t=golf on autocomplete: golf courses only (Scorecard).
 // t=city on both: cities only, and Details adds the IANA time zone: { place: { id, name, area, zone } }  (Time zones)
 //
 // Cost: Autocomplete calls that share a session token and end in one Details call are billed as that
@@ -28,7 +29,7 @@ function bias(request) {
 }
 
 export async function autocomplete(request, q, session, key, fetcher = fetch, kind = "") {
-  const addr = kind === "addr", city = kind === "city";
+  const addr = kind === "addr", city = kind === "city", golf = kind === "golf";
   const input = String(q || "").trim().slice(0, 100);
   if (input.length < 2) return [];
   const r = await fetcher(BASE + "/places:autocomplete", {
@@ -38,6 +39,7 @@ export async function autocomplete(request, q, session, key, fetcher = fetch, ki
       input, ...(SESSION_RE.test(session || "") ? { sessionToken: session } : {}), ...bias(request),
       ...(addr ? { includedPrimaryTypes: ["street_address", "premise", "subpremise"] } : {}),
       ...(city ? { includedPrimaryTypes: ["(cities)"] } : {}),
+      ...(golf ? { includedPrimaryTypes: ["golf_course"] } : {}),
     }),
   });
   if (!r.ok) throw new Error("places " + r.status);

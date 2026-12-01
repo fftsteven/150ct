@@ -165,7 +165,7 @@ const editSlug=new URLSearchParams(location.search).get("edit")||"";
 let hostKey="";
 try{hostKey=editSlug?localStorage.getItem("150ct-host-"+editSlug)||"":""}catch(e){}
 $("sprite").innerHTML=flag();
-placeSearch($("course"),{onPick:(text,p)=>findCourse(p&&p.name||text.split(",")[0],p&&p.area||text)});
+placeSearch($("course"),{golf:true,onPick:(text,p)=>findCourse(p&&p.name||text.split(",")[0],p&&p.area||text)});
 
 // Course lookup: after the course is picked, offer its tees. Picking a tee fills par, hole handicaps,
 // rating and slope. Everything stays editable, and if the lookup finds nothing the form works as before.
