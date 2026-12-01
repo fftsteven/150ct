@@ -16,7 +16,7 @@ const TTL = 30 * 86400;
 
 export const courseKey = () => (typeof process !== "undefined" && process.env && process.env.GOLFCOURSEAPI_KEY) || "";
 
-const ck = (kind, v) => `150ct:golfapi:${kind}:${v}`;
+const ck = (kind, v) => `150ct:golfapi2:${kind}:${v}`;
 async function cached(key, fn) {
   try { const hit = await redis().get(key); if (hit) return typeof hit === "string" ? JSON.parse(hit) : hit; } catch {}
   const out = await fn();
@@ -95,7 +95,11 @@ export async function getCourse(id, key, fetcher = fetch) {
     const tees = [
       ...(c.tees?.male || []).map((t) => cleanTee(t, "m")),
       ...(c.tees?.female || []).map((t) => cleanTee(t, "f")),
-    ].filter(Boolean).slice(0, 16);
+    ].filter(Boolean);
+    // Men's and women's ratings often share a tee name ("Blue"); the women's one gets "(W)" so each is its own pick.
+    const men = new Set(tees.filter((t) => t.g === "m").map((t) => t.name));
+    for (const t of tees) if (t.g === "f" && men.has(t.name)) t.name = (t.name.slice(0, 26) + " (W)");
+    tees.splice(16);
     return { id, name: label(c).slice(0, 80), area: areaOf(c).slice(0, 80), tees };
   });
 }
