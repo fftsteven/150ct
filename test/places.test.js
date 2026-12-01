@@ -16,6 +16,8 @@ test("autocomplete sends the key, session and IP bias, and shapes results", asyn
   assert.equal(sent.body.sessionToken, "sess_12345678");
   assert.equal(sent.body.locationBias.circle.center.latitude, 34.05);
   assert.deepEqual(await autocomplete(req, "s", "x", "KEY", fake), [], "too short, no call");
+  await autocomplete(req, "torrey", "sess_12345678", "KEY", fake, "golf");
+  assert.deepEqual(sent.body.includedPrimaryTypes, ["golf_course"], "golf courses only");
 });
 
 test("details uses an Essentials field mask and builds a place-id map link", async () => {
