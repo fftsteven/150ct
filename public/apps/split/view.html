@@ -233,7 +233,7 @@ function renderOwe(){
       const how=cur()==="USD"?payText(to):[];
       return `<div class="tr"><p><b>${esc(nameOf(t.from))}</b> pays <b>${esc(nameOf(t.to))}</b> <span class="m">${esc($m(t.amt))}</span></p>${how.length?`<p class="how">${esc(how.join(" · "))}</p>`:""}<div class="acts">${links.map(([l,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${l}</a>`).join("")}${how.length&&to.zelle?`<button type="button" data-copy="${esc(to.zelle)}" data-label="Copy Zelle">Copy Zelle</button>`:""}<button class="paid" type="button" data-paid="${i}">Mark paid</button></div></div>`;
     }).join("")+`</div>`;
-    if(cur()==="USD")h+=`<p class="hint" style="margin-top:10px">${ppl.some(p=>p.venmo||p.cash||p.zelle)?"Confirm details with the person before you pay. They're typed in by users, and 150ct doesn't verify them and isn't responsible for payments. <a href="/terms#payments" target="_blank" rel="noopener">Terms</a>":"Add a Venmo, Cash App or Zelle on the People tab so it shows here."}</p>`;
+    if(cur()==="USD")h+=`<p class="hint" style="margin-top:10px">${ppl.some(p=>p.venmo||p.cash||p.zelle)?"Confirm details with the person before you pay. They're typed in by users, and 150ct doesn't verify them and isn't responsible for payments. <a href='/terms#payments' target='_blank' rel='noopener'>Terms</a>":"Add a Venmo, Cash App or Zelle on the People tab so it shows here."}</p>`;
   }
   h+=`<p class="mk">150ct.com</p><button class="btn ghost send2" id="sendRes" type="button">Send who owes who</button>`;
   $("owe").innerHTML=h;
